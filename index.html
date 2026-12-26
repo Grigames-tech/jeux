@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À quoi on joue ?</title>
+<meta name="description" content="Des jeux à faire entre potes, directement dans le navigateur. Rien à installer.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="À quoi on joue ?">
+<meta property="og:description" content="Des jeux à faire entre potes, directement dans le navigateur. Rien à installer.">
+<meta property="og:image" content="https://grigames-tech.github.io/jeux/magnat/apercu.jpg">
+<meta property="og:url" content="https://grigames-tech.github.io/jeux/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#123a3d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='%23fff4e0'/%3E%3Cg fill='%23c8431f'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="accueil/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Bricolage; src: url(accueil/bricolage.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+:root { --mur: #123a3d; --creme: #fff4e0; --orange: #ff8a1e; --encre: #2b1a10; --bois: #b8743a; --bois2: #8f5426; --marge: clamp(20px, 6vw, 96px); }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font: 500 17px/1.5 Bricolage, system-ui, sans-serif; color: var(--creme);
+  background: radial-gradient(90% 70% at 30% 0, #ffdca033, #ffdca000 70%), var(--mur); }
+header { padding: clamp(36px, 8vh, 84px) var(--marge) 0; }
+h1 { font-size: clamp(44px, 9vw, 104px); font-weight: 800; line-height: 0.96; letter-spacing: -0.035em; text-wrap: balance; }
+header p { margin-top: 18px; max-width: 34em; font-size: clamp(17px, 1.6vw, 21px); color: #d9e4dc; }
+/* L'étagère : une boîte par jeu, posée sur la planche, et son étiquette accrochée au bord */
+main { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: clamp(36px, 7vh, 72px) 0 clamp(36px, 7vh, 72px); }
+.etagere { list-style: none; padding: 0 var(--marge); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 56px clamp(28px, 4vw, 64px); align-items: end; }
+.jeu { position: relative; max-width: 620px; }
+.jeu::before { content: ""; position: absolute; z-index: 0; left: -100vw; right: -100vw; bottom: 62px; height: 26px; background: linear-gradient(#dd9a58, var(--bois) 22%, var(--bois2)); box-shadow: 0 22px 34px -8px #04181acc; }
+.jeu a { position: relative; z-index: 1; display: block; color: inherit; text-decoration: none; perspective: 1500px; perspective-origin: 150% 45%; }
+.boite { position: relative; display: block; margin: 0 44px 0 4px; transform-origin: 50% 100%; transform-style: preserve-3d; transform: rotateY(-15deg); transition: transform .35s cubic-bezier(.2, .8, .3, 1.2); }
+.boite img { display: block; width: 100%; height: auto; border-radius: 5px; box-shadow: 0 0 0 1px #0004, inset 0 0 0 2px #fff3; }
+.boite::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 74px; transform-origin: 0 50%; transform: rotateY(90deg); border-radius: 0 4px 4px 0; background: linear-gradient(90deg, #7d1f1c, #b22d28 30%, #8f2320); }
+.jeu a:hover .boite, .jeu a:focus-visible .boite { transform: translateY(-14px) rotateY(-5deg); }
+.jeu a:active .boite { transform: translateY(-4px) rotateY(-5deg); }
+.etiquette { position: relative; display: flex; align-items: center; gap: 18px; width: fit-content; max-width: calc(100% - 12px); min-height: 78px; margin: 5px 0 0 12px; padding: 12px 14px 12px 20px; border-radius: 4px 4px 10px 10px; color: var(--encre); background: var(--creme); box-shadow: 0 10px 18px -6px #0008; }
+.etiquette b { display: block; font-size: 23px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.etiquette small { display: block; font-size: 15px; line-height: 1.35; color: #6a4a34; }
+.jouer { flex: none; padding: 10px 20px; border-radius: 8px; font-weight: 800; background: var(--orange); box-shadow: 0 3px 0 #b8560a; }
+a:focus { outline: none; } a:focus-visible .etiquette { outline: 4px solid var(--orange); outline-offset: 4px; }
+/* Deux dés et un pion oubliés sur la planche, quand il y a la place */
+.oublies { position: relative; z-index: 1; display: none; align-self: end; margin-bottom: 86px; width: 250px; }
+@media (min-width: 1020px) { .oublies { display: block; } }
+@media (max-width: 480px) { .etiquette { gap: 12px; padding-left: 16px; } .jouer { padding: 10px 16px; } .boite { margin-right: 30px; } .boite::after { width: 52px; } }
+@media (prefers-reduced-motion: reduce) { .boite { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>À quoi on joue ?</h1>
+  <p>Choisis une boîte, crée une partie et envoie le lien à tes potes. Rien à installer, sur PC comme sur téléphone.</p>
+</header>
+<main>
+  <ul class="etagere">
+    <!-- Un jeu = un dossier + une ligne ici -->
+    <li class="jeu"><a href="magnat/">
+      <span class="boite"><img src="magnat/apercu.jpg" width="1200" height="630" alt=""></span>
+      <span class="etiquette"><span><b>Magnat</b><small>Jeu de plateau, 2 à 6 joueurs</small></span><span class="jouer">Jouer</span></span>
+    </a></li>
+    <li class="oublies" aria-hidden="true">
+      <svg viewBox="0 0 250 130" width="250" height="130">
+        <ellipse cx="128" cy="126" rx="118" ry="4" fill="#0005"/>
+        <g transform="translate(14 60) rotate(-4 32 32)"><rect width="66" height="66" rx="14" fill="#fff4e0"/><rect x="60" y="4" width="6" height="58" rx="3" fill="#dcc7a4"/><g fill="#c8431f"><circle cx="17" cy="17" r="6.5"/><circle cx="49" cy="17" r="6.5"/><circle cx="33" cy="33" r="6.5"/><circle cx="17" cy="49" r="6.5"/><circle cx="49" cy="49" r="6.5"/></g></g>
+        <g transform="translate(92 68)"><rect width="58" height="58" rx="12" fill="#ff8a1e"/><rect x="52" y="4" width="6" height="50" rx="3" fill="#cf6409"/><g fill="#fff4e0"><circle cx="16" cy="16" r="6"/><circle cx="42" cy="42" r="6"/></g></g>
+        <g transform="translate(178 14)"><path d="M28 34C20 60 10 84 4 104c-2 6 0 9 6 9h40c6 0 8-3 6-9C50 84 40 60 32 34z" fill="#4fb59b"/><circle cx="30" cy="22" r="20" fill="#4fb59b"/><path d="M34 40c6 24 14 46 20 64 2 6 0 9-6 9h-8c4-20 0-50-10-73z" fill="#36917b"/><circle cx="24" cy="15" r="6" fill="#a7e4d3"/></g>
+      </svg>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
