@@ -1,24 +1,24 @@
-// La vidéothèque : memes de démo + memes ajoutés, stockés avec la page.
-// Un meme est une vidéo ou une image. Il est téléchargé puis gardé en mémoire, son compris.
+// La vidéothèque : les memes de démo, les miens (rangés sur cet appareil, voir coffre.js), et ceux des autres joueurs
+// du salon, qui arrivent directement de chez eux (voir partage.js). Un meme est une vidéo ou une image.
 window.K7 = window.K7 || {};
 (() => {
-  const K7 = window.K7, claude = window.claude;
-  const utiliser = nom => { try { return claude?.use ? claude.use(nom).catch(() => null) : Promise.resolve(null); } catch { return Promise.resolve(null); } };
-  K7.utiliser = utiliser;
+  const K7 = window.K7, claude = window.claude, coffre = K7.coffre;
+  K7.utiliser = nom => { try { return claude?.use ? claude.use(nom).catch(() => null) : Promise.resolve(null); } catch { return Promise.resolve(null); } };
 
-  const MAX_LECTURE = 12, MAX_DUREE = 60, MAX_OCTETS = 32 * 1024 * 1024, DUREE_IMAGE = 4;
-  const perso = new Map(), sit = new Map(), medias = new Map(), abonnes = new Set();
-  let db = null, assets = null, regl = { demo: true, base: true }, etatDb = 'attente';
-  const prevenir = () => abonnes.forEach(f => f());
+  const MAX_LECTURE = 12, MAX_DUREE = 60, MAX_OCTETS = 32 * 1024 * 1024, DUREE_IMAGE = 4, RESERVE = 250e6;
+  // miens : ma vidéothèque ; recus : ceux des autres, gardés pour ne pas les redemander ; vrac : les fichiers qui ne sont qu'en mémoire
+  const miens = new Map(), recus = new Map(), sit = new Map(), vrac = new Map(), medias = new Map(), abonnes = new Set();
+  let regl = { demo: true, base: true }, etat = 'attente', range = false, occupe = false, alarme = null, alarmeA = 0;
+  // Le reste du jeu est prévenu tout de suite, puis au plus deux fois par seconde quand ça change en rafale
+  const prevenir = () => { if (alarme) return; const d = alarmeA + 500 - performance.now(); if (d <= 0) { alarmeA = performance.now(); abonnes.forEach(f => f()); } else alarme = setTimeout(() => { alarme = null; alarmeA = performance.now(); abonnes.forEach(f => f()); }, d); };
 
-  // Les situations déjà sorties, de la plus ancienne à la plus récente : dans la base si on peut, sinon dans ce navigateur
+  // Les situations déjà sorties, de la plus ancienne à la plus récente
   let deja = K7.memo.lire('deja', []), aNoter = null; const DEJA_MAX = 1200;
   const fusion = (a, b) => { const s = new Set(b); return [...a.filter(k => !s.has(k)), ...s].slice(-DEJA_MAX); };
   function noter(k) {
     deja = fusion(deja, [k]); clearTimeout(aNoter); // une phrase à trous note plusieurs clés d'un coup : une seule écriture
-    aNoter = setTimeout(() => { K7.memo.ecrire('deja', deja); db?.doc('reglages/deja').set({ l: deja.join(' ') }).catch(() => {}); }, 400);
+    aNoter = setTimeout(() => K7.memo.ecrire('deja', deja), 400);
   }
-  const url = a => '/_blob/' + a;
 
   // ---------- Lecture d'un meme ----------
   const bac = () => K7.$('#bac') || document.body;
@@ -40,23 +40,32 @@ window.K7 = window.K7 || {};
   }
   function capturer(v, w = 320, h = 240) { const c = document.createElement('canvas'); c.width = w; c.height = h; K7.cadrer(c.getContext('2d'), v, 0, 0, w, h); return c; }
 
-  function media(id) {
-    let m = medias.get(id); if (m) { m.vu = performance.now(); return m; }
-    const meta = B.meme(id); m = { id, titre: meta?.titre || 'Cassette effacée', video: null, image: null, anime: null, debut: 0, arret: 0, boucle: false, affiche: null, son: null, gain: 1, vu: performance.now(), source: null, erreur: !meta };
-    medias.set(id, m);
-    m.afficheChargee = (async () => { try { if (meta?.vignette) m.affiche = meta.vignette; else if (meta?.affiche) m.affiche = await image(await telecharger(meta.affiche)); } catch (e) { console.warn('affiche', id, e.message); } return m; })();
-    return m;
+  // Le fichier (f) ou la vignette (v) d'un meme, s'il est sur cet appareil
+  const demo = id => K7.DEMOS.find(d => d.id === id), aPortee = id => !!demo(id) || miens.has(id) || recus.has(id);
+  async function ici(id, w) {
+    const d = demo(id); if (d) return telecharger(w === 'v' ? d.affiche : d.video); const b = vrac.get(w + id); if (b) return b; if (!range || !aPortee(id)) return null;
+    const o = await coffre.lire(w === 'v' ? 'vignettes' : 'fichiers', id); return o ? new Blob([o.b], { type: o.t }) : null;
   }
-  function charger(id) {
-    const m = media(id); if (m.charge) return m.charge;
+  // … sinon on le demande aux autres, avec son urgence
+  async function chercher(id, w, p) { if (demo(id)) return ici(id, w); const b = await ici(id, w).catch(() => null); if (b) return b; if (!K7.partage || (miens.has(id) && !K7.partage.dispo(id))) throw new Error('introuvable'); return K7.partage.obtenir(id, w, p); }
+
+  // p : l'urgence de la vignette, si elle doit venir de chez un autre
+  function media(id, p = 1) {
+    let m = medias.get(id); if (m) { m.vu = performance.now(); if (m.sans) vignette(m, p); return m; }
+    m = { id, titre: B.meme(id)?.titre || 'Cassette', video: null, image: null, anime: null, debut: 0, arret: 0, boucle: false, affiche: null, son: null, gain: 1, vu: performance.now(), source: null, erreur: false };
+    medias.set(id, m); vignette(m, p); return m;
+  }
+  function vignette(m, p) { m.sans = false; m.afficheChargee = (async () => { try { const b = await chercher(m.id, 'v', p); if (b) m.affiche ||= await image(b); } catch (e) { m.sans = !m.affiche; if (e.message !== 'abandon') console.warn('affiche', m.id, e.message); } return m; })(); } // sans : pas trouvée, on redemandera
+  function charger(id, p = 2) {
+    const m = media(id); if (m.charge) { if (p < 2) K7.partage?.presser(id, p); return m.charge; }
+    m.erreur = false;
     return m.charge = (async () => {
-      const meta = B.meme(id); if (!meta) return m;
       try {
-        const blob = meta.fichier || await telecharger(meta.video);
-        if (meta.image) { m.image = await image(blob); m.url = m.image.src; m.anime = await animer(blob); m.duree = meta.duree || DUREE_IMAGE; m.son = false; await m.afficheChargee; m.affiche ||= m.image; menage(); return m; }
+        const blob = await chercher(id, 'f', p), meta = B.meme(id), img = meta ? meta.image : /^image/.test(blob.type);
+        if (img) { m.image = await image(blob); m.url = m.image.src; m.anime = await animer(blob); m.duree = meta?.duree || DUREE_IMAGE; m.son = false; m.affiche ||= m.image; menage(); return m; }
         m.octets = await blob.arrayBuffer(); m.url = URL.createObjectURL(blob);
-        const v = creerVideo(m.url); if (v.readyState < 2) await attendre(v, 'loadeddata'); m.video = v; m.duree = Math.min(v.duration || meta.duree || 3, MAX_LECTURE); await m.afficheChargee; if (!m.affiche) m.affiche = capturer(v);
-      } catch (e) { console.warn('meme', id, e.message); m.erreur = true; }
+        const v = creerVideo(m.url); if (v.readyState < 2) await attendre(v, 'loadeddata'); m.video = v; m.duree = Math.min(v.duration || meta?.duree || 3, MAX_LECTURE); m.affiche ||= capturer(v);
+      } catch (e) { if (!aPortee(id)) m.charge = null; if (e.message !== 'abandon') { console.warn('meme', id, e.message); m.erreur = true; } } // pas arrivé : on le redemandera s'il revient dans une main
       menage(); return m;
     })();
   }
@@ -82,24 +91,31 @@ window.K7 = window.K7 || {};
   }
   function couperSon(m) { if (m.source) { try { m.source.stop(); } catch { /* déjà fini */ } m.source = null; } }
 
+  // Les démos complètent quand il n'y a pas assez de memes, ou tant que ceux qui en apportent ne les ont pas décochées
+  const avis = (moi, eux, cle, nb) => { const l = [...(moi >= nb ? [regl[cle]] : []), ...eux.filter(c => c.n >= nb).map(c => c[cle])]; return l.length ? l.every(Boolean) : regl[cle]; };
+  const eux = () => K7.partage?.catalogues() || [];
+
   const B = K7.banque = {
-    MAX_LECTURE,
-    get etat() { return etatDb; }, get peutAjouter() { return !!assets && !!db; }, get reglages() { return regl; },
+    MAX_LECTURE, miens, recus, ici, aPortee, actualiser: prevenir,
+    get etat() { return etat; }, get garde() { return range; }, get reglages() { return regl; }, get occupe() { return occupe; }, // occupe : j'ajoute des memes, les autres les verront tous d'un coup à la fin
     surChange(f) { abonnes.add(f); return () => abonnes.delete(f); },
-    meme: id => perso.get(id) || K7.DEMOS.find(d => d.id === id),
-    // les memes jouables ; les démos complètent s'il n'y en a pas assez
-    memes({ partage = false } = {}) { const p = [...perso.values()].filter(m => !partage || !m.session); return regl.demo || p.length < 8 ? [...p, ...K7.DEMOS] : p; },
-    persos: () => [...perso.values()].sort((a, b) => (b.quand || 0) - (a.quand || 0)),
+    meme: id => miens.get(id) || demo(id) || K7.partage?.meme(id) || recus.get(id) || null,
+    // les memes jouables : les miens, ceux des joueurs du salon, et les démos
+    memes() { const l = new Map(miens), c = eux(); c.forEach(x => x.memes.forEach((m, id) => { if (!l.has(id)) l.set(id, m); })); const p = [...l.values()]; return p.length < 8 || avis(miens.size, c.map(x => ({ n: x.memes.size, demo: x.demo })), 'demo', 8) ? [...p, ...K7.DEMOS] : p; },
+    persos: () => [...miens.values()].sort((a, b) => (b.quand || 0) - (a.quand || 0)),
     situationsPerso: () => [...sit.values()].sort((a, b) => (b.quand || 0) - (a.quand || 0)),
-    // une partie = un tirage ; ce qui sort est noté dans la base, pour que la partie suivante ne tombe pas dessus
-    tirage() { const p = [...sit.values()].map(s => ({ x: s.x, g: [] })); return K7.tirage({ perso: p, base: regl.base || p.length < 5, deja, noter }); },
-    media, charger,
+    // une partie = un tirage ; ce qui sort est noté, pour que la partie suivante ne tombe pas dessus
+    tirage() { const c = eux(), p = [...new Set([...[...sit.values()].map(s => s.x), ...c.flatMap(x => x.sit)])].map(x => ({ x, g: [] })); return K7.tirage({ perso: p, base: p.length < 5 || avis(sit.size, c.map(x => ({ n: x.sit.length, base: x.base })), 'base', 5), deja, noter }); },
+    // change dès que ma vidéothèque change : les autres savent qu'il faut la relire
+    signature: () => [miens.size, sit.size, regl.demo ? 1 : 0, regl.base ? 1 : 0, B.tour || 0].join('.'),
+    poids: m => [...m.values()].reduce((a, x) => a + (x.taille || 0), 0),
+    media, charger, empreinte: o => empreinte(o),
     // ce qu'il faut dessiner maintenant, où on en est (en secondes), et si c'est fini
     vue: m => m.video || (m.anime ? (m.anime.l.find(x => x.fin > B.temps(m) % m.anime.duree) || m.anime.l[0]).c : m.image),
     temps: m => m.video ? m.video.currentTime : m.debut ? (m.boucle ? (performance.now() - m.debut) / 1000 % m.duree : Math.min((performance.now() - m.debut) / 1000, m.duree)) : m.arret,
     fini: m => m.video ? m.video.ended || m.video.currentTime >= MAX_LECTURE - .06 : B.temps(m) >= m.duree,
-    async lire(id, { boucle = false, volume = 1 } = {}) {
-      const m = media(id), jeton = m.jeton = {}; m.garde = true; couperSon(m); await charger(id); // si on a changé d'avis pendant le chargement, on s'arrête là
+    async lire(id, { boucle = false, volume = 1, p = 1 } = {}) {
+      const m = media(id), jeton = m.jeton = {}; m.garde = true; couperSon(m); await charger(id, p); // si on a changé d'avis pendant le chargement, on s'arrête là
       if (m.image && m.jeton === jeton) { m.boucle = boucle; m.debut = performance.now(); if (volume > 0) bruiter(B.meme(id)); return m; }
       const v = m.video; if (!v || m.jeton !== jeton) return m; v.loop = boucle; try { v.currentTime = 0; } catch { /* pas encore prêt */ }
       const son = volume > 0 ? await decoder(m) : false; if (m.jeton !== jeton) return m;
@@ -112,39 +128,93 @@ window.K7 = window.K7 || {};
     capturer,
 
     // ---------- Ajouts ----------
+    // fichiers : des vidéos, des images, ou des zips qui en contiennent
     async importer(fichiers, dire) {
-      const l = [...fichiers]; let ok = 0; const soucis = [];
-      for (let i = 0; i < l.length; i++) {
-        const nom = l[i].name.replace(/\.[^.]+$/, ''); dire?.(`${i + 1} sur ${l.length} : ${nom}`);
-        try {
-          const ext = (l[i].name.match(/\.([^.]+)$/)?.[1] || '').toLowerCase(), type = TYPES[ext] || l[i].type; if (l[i].size > MAX_OCTETS) throw new Error('plus de 32 Mo');
-          const { fichier, vignette, duree, img } = /^image\//.test(type) ? await preparerImage(l[i], type) : await preparerVideo(l[i], type), id = 'm' + K7.id(6), titre = titrer(nom), quand = Date.now();
-          if (assets && db) {
-            const a = await assets.upload(fichier, { type: fichier.type }), jpg = await enJpeg(vignette, .8), p = await assets.upload(jpg, { type: 'image/jpeg' });
-            const doc = { t: titre, a: a.id, p: p.id, d: +Math.min(duree, MAX_DUREE).toFixed(2), q: quand, ...(img && { k: 'i' }) }; await db.doc('memes/' + id).set(doc); perso.set(id, { ...depuisDoc(id, doc), vignette });
-          } else perso.set(id, { id, titre, duree, g: [], fichier, vignette, session: true, quand, image: !!img });
-          ok++; prevenir();
-        } catch (e) { soucis.push(`${nom} : ${MESSAGES[e.code] || e.message || 'raté'}`); }
-      }
-      return { ok, soucis };
+      const l = [...fichiers], bilan = { ok: 0, deja: 0, sit: 0, soucis: [] }, rate = (nom, e) => bilan.soucis.push(`${nom} : ${MESSAGES[e.code] || e.message || 'raté'}`);
+      occupe = true; try {
+        await B.connecter(); for (let i = 0; i < l.length; i++) {
+          const nom = l[i].name.replace(/\.[^.]+$/, ''); dire?.(l.length > 1 ? `${i + 1} sur ${l.length} : ${nom}` : nom);
+          try { if (K7.pack.est(l[i])) await deballer(l[i], dire, bilan, rate); else await un(l[i], nom, bilan); } catch (e) { rate(nom, e); if (e.code === 'plein') break; }
+        }
+      } finally { occupe = false; }
+      if (bilan.ok) coffre.tenir(); change(); return bilan;
     },
-    async renommer(id, titre) { titre = titre.trim().slice(0, 60); const m = perso.get(id); if (!m || !titre || titre === m.titre) return; m.titre = titre; const x = medias.get(id); if (x) x.titre = titre; if (!m.session && db) await db.doc('memes/' + id).update({ t: titre }); prevenir(); },
-    async supprimer(id) { const m = perso.get(id); if (!m) return; if (!m.session && db) await db.doc('memes/' + id).delete(); perso.delete(id); prevenir(); if (!m.session && assets) for (const a of [m.actif, m.actifAffiche]) if (a) await assets.delete(a).catch(() => {}); },
-    async ajouterSituation(x) { x = x.trim().slice(0, 160); if (x.length < 4) return false; const id = 's' + K7.id(8), s = { id, x, quand: Date.now() }; sit.set(id, s); prevenir(); if (db) { try { await db.doc('situations/' + id).set({ x, q: s.quand }); } catch (e) { s.session = true; console.warn(e.code); } } else s.session = true; return true; },
-    async supprimerSituation(id) { const s = sit.get(id); sit.delete(id); prevenir(); if (db && s && !s.session) await db.doc('situations/' + id).delete().catch(() => {}); },
-    async regler(p) { regl = { ...regl, ...p }; prevenir(); if (db) await db.doc('reglages/banque').set(regl).catch(e => console.warn(e.code)); },
+    // toute ma vidéothèque dans un fichier, à garder ou à donner
+    async emporter(dire) {
+      const z = K7.pack.creer(), l = B.persos(), memes = [];
+      for (let i = 0; i < l.length; i++) {
+        const m = l[i], f = await ici(m.id, 'f'), v = await ici(m.id, 'v').catch(() => null); dire?.(`${i + 1} sur ${l.length}`); if (!f) continue; const nom = z.nommer(m.titre, EXT[f.type] || 'mp4'), vig = v && `vignettes/${m.id}.jpg`;
+        await z.ajouter(nom, f); if (vig) await z.ajouter(vig, v); memes.push({ f: nom, ...(vig && { v: vig }), t: m.titre, d: m.duree, g: m.g, q: m.quand, ...(m.image && { i: 1 }) });
+      }
+      await z.ajouter(K7.pack.SOMMAIRE, new Blob([JSON.stringify({ cassette: 1, memes, situations: [...sit.values()].map(s => s.x), reglages: regl })], { type: 'application/json' })); return z.fini();
+    },
+    async renommer(id, titre) { titre = titre.trim().slice(0, 60); const m = miens.get(id); if (!m || !titre || titre === m.titre) return; m.titre = titre; const x = medias.get(id); if (x) x.titre = titre; change(); if (range) await coffre.ranger([['memes', id, fiche(m)]]); },
+    async supprimer(id) { if (miens.delete(id)) { change(); await oublier([id]); } },
+    async vider() { const l = [...miens.keys()]; miens.clear(); change(); await oublier(l); },
+    async viderRecus() { const l = [...recus.keys()]; recus.clear(); prevenir(); await oublier(l); },
+    async ajouterSituation(x) { x = x.trim().slice(0, 160); if (x.length < 4) return false; const id = 's' + K7.id(8); sit.set(id, { id, x, quand: Date.now() }); change(); await noterSit(); return true; },
+    async supprimerSituation(id) { sit.delete(id); change(); await noterSit(); },
+    async regler(p) { regl = { ...regl, ...p }; change(); if (range) await coffre.ranger([['divers', 'banque', regl]]).catch(e => console.warn('coffre', e.code)); },
 
+    // ---------- Ce qui vient des autres ----------
+    nommer(m) { const x = medias.get(m.id); if (x) x.titre = m.titre; },
+    // un fichier (f) ou une vignette (v) vient d'arriver : utilisable tout de suite, et rangé pour la prochaine fois
+    recevoir(m, w, blob) {
+      if (miens.has(m.id)) return; vrac.set(w + m.id, blob); if (w === 'v' && !recus.has(m.id)) return; // la vignette arrive la première : elle est rangée avec son fichier
+      if (w === 'f') { const { distant, ...x } = m; recus.set(m.id, { ...x, taille: blob.size, type: blob.type, quand: Date.now() }); prevenir(); }
+      enFile(async () => { await auCoffre(m.id); await alleger(); });
+    },
+
+    // Ouvre le coffre et lit ce qu'il contient. S'il a tardé, ce qui a été ajouté entre-temps y va maintenant
     async connecter() {
-      const [d, a] = await Promise.all([utiliser('db'), utiliser('assets')]); db = d; assets = a;
-      if (!db) { etatDb = 'absent'; prevenir(); return; }
-      const minuteur = setTimeout(() => { if (etatDb === 'attente') { etatDb = 'lent'; prevenir(); } }, 10000);
-      const fini = () => { clearTimeout(minuteur); etatDb = 'pret'; prevenir(); }, rate = e => { clearTimeout(minuteur); console.warn('db', e.code); etatDb = 'erreur'; prevenir(); };
-      db.collection('memes').onSnapshot(s => { const vus = new Set(); s.docs.forEach(x => { const o = x.data(); if (o?.a) { vus.add(x.id); perso.set(x.id, { ...perso.get(x.id), ...depuisDoc(x.id, o) }); } }); perso.forEach((m, id) => { if (!m.session && !vus.has(id) && !s.metadata.hasPendingWrites) perso.delete(id); }); if (!s.metadata.fromCache) fini(); else prevenir(); }, rate);
-      db.collection('situations').onSnapshot(s => { const vus = new Set(); s.docs.forEach(x => { const o = x.data(); if (o?.x) { vus.add(x.id); sit.set(x.id, { id: x.id, x: String(o.x), quand: o.q }); } }); sit.forEach((v, id) => { if (!v.session && !vus.has(id) && !s.metadata.hasPendingWrites) sit.delete(id); }); prevenir(); }, rate);
-      db.doc('reglages/banque').onSnapshot(s => { if (s.exists) { const o = s.data(); regl = { demo: o.demo !== false, base: o.base !== false }; prevenir(); } }, rate);
-      db.doc('reglages/deja').onSnapshot(s => { const l = s.exists ? s.data().l : ''; if (typeof l !== 'string' || !l || s.metadata.hasPendingWrites) return; const v = l.split(' '), vus = new Set(v); deja = fusion(v, deja.filter(k => !vus.has(k))); }, () => {});
+      if (range) return; const la = await coffre.present(); if (range) return; if (la) try {
+        for (const [id, o] of await coffre.tout('memes')) { const m = { id, titre: String(o.t || 'Sans titre'), duree: +o.d || 3, g: Array.isArray(o.g) ? o.g : [], image: !!o.i, quand: o.q || 0, taille: o.o || 0, type: o.y || '' }; if (o.r) { if (!miens.has(id)) recus.set(id, m); } else miens.set(id, m); }
+        const [s, x] = await Promise.all([coffre.lire('divers', 'situations'), coffre.lire('divers', 'banque')]); if (Array.isArray(s)) s.forEach(o => sit.set(o.id, o)); if (x) regl = { demo: x.demo !== false, base: x.base !== false }; range = true;
+      } catch (e) { console.warn('coffre', e.message); }
+      etat = range ? 'pret' : 'absent'; change(); if (range) for (const k of vrac.keys()) if (k[0] === 'f') enFile(() => auCoffre(k.slice(1)));
     }
   };
+  const change = () => { B.tour = (B.tour || 0) + 1; prevenir(); };
+  const fiche = m => ({ t: m.titre, d: m.duree, g: m.g, q: m.quand, o: m.taille, y: m.type, ...(m.image && { i: 1 }) });
+  const oublier = async l => { l.forEach(id => { vrac.delete('f' + id); vrac.delete('v' + id); }); if (range && l.length) await coffre.ranger(l.flatMap(id => [['memes', id], ['fichiers', id], ['vignettes', id]])).catch(e => console.warn('coffre', e.code)); };
+  const noterSit = () => range ? coffre.ranger([['divers', 'situations', [...sit.values()]]]).catch(e => console.warn('coffre', e.code)) : null;
+  // Les rangements se font l'un après l'autre, sans retarder le jeu ; si l'appareil est plein, le fichier reste en mémoire
+  let file = Promise.resolve(); const enFile = f => { file = file.then(f).catch(e => console.warn('coffre', e.code || e.message)); };
+  // Ce qui n'est encore qu'en mémoire est rangé pour de bon
+  async function auCoffre(id) {
+    const m = miens.get(id) || recus.get(id), l = [], pris = []; if (!range || !m) return;
+    for (const [k, t] of [['f', 'fichiers'], ['v', 'vignettes']]) { const b = vrac.get(k + id); if (b) { l.push([t, id, { t: b.type, b: await b.arrayBuffer() }]); pris.push(k + id); } }
+    if (l.length) { await coffre.ranger([['memes', id, { ...fiche(m), ...(!miens.has(id) && { r: 1 }) }], ...l]); pris.forEach(k => vrac.delete(k)); delete m.volant; }
+  }
+  // La réserve ne grossit pas sans fin : les plus anciens reçus s'en vont (jamais les derniers, on joue peut-être avec)
+  async function alleger() { const max = range ? RESERVE : RESERVE / 2; if (B.poids(recus) < max) return; const l = [...recus.values()].sort((a, b) => a.quand - b.quand).slice(0, -80), part = []; let trop = B.poids(recus) - max * .8; for (const m of l) { if (trop <= 0) break; trop -= m.taille; recus.delete(m.id); part.push(m.id); } await oublier(part); }
+
+  const empreinte = async o => 'm' + Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', o)).slice(0, 7), x => x.toString(16).padStart(2, '0')).join(''); // le même fichier porte le même numéro chez tout le monde
+  async function garder(id, m, fichier, vignette) {
+    const x = { id, ...m, taille: fichier.size, type: fichier.type }; recus.delete(id);
+    if (range) try { await coffre.ranger([['memes', id, fiche(x)], ['fichiers', id, { t: fichier.type, b: await fichier.arrayBuffer() }], ['vignettes', id, { t: vignette.type, b: await vignette.arrayBuffer() }]]); } catch (e) { if (e.code === 'plein') throw e; x.volant = true; }
+    if (!range || x.volant) { vrac.set('f' + id, fichier); vrac.set('v' + id, vignette); } miens.set(id, x); change(); // pas rangé : gardé en mémoire tant que la page reste ouverte
+  }
+  async function un(f, nom, bilan, m = {}) {
+    const ext = (f.name.match(/\.([^.]+)$/)?.[1] || '').toLowerCase(), type = TYPES[ext] || f.type; if (f.size > MAX_OCTETS) throw new Error('plus de 32 Mo');
+    const id = await empreinte(await f.arrayBuffer()); if (miens.has(id)) return void bilan.deja++;
+    const { fichier, vignette, duree, img } = /^image\//.test(type) ? await preparerImage(f, type) : await preparerVideo(f, type); await garder(id, { titre: titrer(nom), duree: +Math.min(duree, MAX_DUREE).toFixed(2), g: [], quand: Date.now(), image: !!img, ...m }, fichier, await enJpeg(vignette, .8)); bilan.ok++;
+  }
+  // Un carton de memes : avec son sommaire, tout est déjà prêt (titres, vignettes, ambiances) ; sinon on prend les vidéos et les images une par une
+  async function deballer(zip, dire, bilan, rate) {
+    const z = await K7.pack.ouvrir(zip), l = z.sommaire ? z.sommaire.memes.map(o => ({ o, x: z.trouver(String(o?.f)) })).filter(e => e.x) : z.fichiers.filter(x => TYPES[ext(x.nom)]).map(x => ({ x })); if (!l.length) throw new Error('aucun meme dedans');
+    for (let i = 0; i < l.length; i++) {
+      const { o, x } = l[i], nom = x.nom.split('/').pop().replace(/\.[^.]+$/, ''), type = TYPES[ext(x.nom)]; dire?.(`${i + 1} sur ${l.length} : ${o?.t || nom}`);
+      try {
+        if (x.taille > MAX_OCTETS) throw new Error('plus de 32 Mo'); const f = new File([await z.lire(x, type)], x.nom.split('/').pop(), { type }), v = o?.v && z.trouver(String(o.v)), g = Array.isArray(o?.g) ? o.g.filter(k => typeof k === 'string' && /^[a-z]{2,12}$/.test(k)).slice(0, 5) : [], quand = +o?.q || Date.now() - i;
+        if (!o || !v) { await un(f, nom, bilan, { g, quand, ...(o?.t && { titre: String(o.t).slice(0, 60) }) }); continue; }
+        const id = await empreinte(await f.arrayBuffer()); if (miens.has(id)) { bilan.deja++; continue; } await garder(id, { titre: String(o.t || titrer(nom)).slice(0, 60), duree: K7.clamp(+o.d || 3, .2, MAX_DUREE), g, quand, image: !!o.i }, f, await z.lire(v, 'image/jpeg')); bilan.ok++;
+      } catch (e) { rate(o?.t || nom, e); if (e.code === 'plein') throw e; }
+    }
+    const s = z.sommaire; if (Array.isArray(s?.situations)) for (const t of s.situations.slice(0, 300)) { const x = String(t).trim().slice(0, 160); if (x.length > 3 && ![...sit.values()].some(y => y.x === x)) { const id = 's' + K7.id(8); sit.set(id, { id, x, quand: Date.now() }); bilan.sit++; } } if (bilan.sit) { change(); await noterSit(); }
+    if (s?.reglages && miens.size >= 8) await B.regler({ demo: s.reglages.demo !== false, base: s.reglages.base !== false });
+  }
+  const ext = nom => (nom.match(/\.([^.]+)$/)?.[1] || '').toLowerCase(), EXT = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
   const TYPES = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heic' };
   const enJpeg = (c, q) => new Promise((ok, non) => c.toBlob(b => b ? ok(b) : non(new Error('image illisible')), 'image/jpeg', q));
   async function preparerVideo(f, type) {
@@ -163,7 +233,6 @@ window.K7 = window.K7 || {};
     if (!anime && (max > 1280 || f.size > 1.5e6)) { const k = Math.min(1, 1280 / max), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); fichier = await enJpeg(c, .86); }
     URL.revokeObjectURL(i.src); return { fichier, vignette, img: true, duree: anime ? K7.clamp(anime.duree * Math.ceil(3 / anime.duree), 3, MAX_LECTURE) : DUREE_IMAGE };
   }
-  const depuisDoc = (id, o) => ({ id, titre: String(o.t || 'Sans titre'), image: o.k === 'i', duree: +o.d || (o.k === 'i' ? DUREE_IMAGE : 3), g: Array.isArray(o.g) ? o.g : [], video: url(o.a), affiche: o.p ? url(o.p) : null, actif: o.a, actifAffiche: o.p, quand: o.q || 0 });
   const titrer = n => { const t = n.replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); return t ? t[0].toUpperCase() + t.slice(1) : 'Sans titre'; };
-  const MESSAGES = { too_large: 'plus de 32 Mo', quota_or_state: 'la vidéothèque est pleine', rate_limited: 'trop d’envois d’un coup, réessaie dans une minute', not_granted: 'tu n’as pas le droit d’ajouter ici', store_unavailable: 'stockage indisponible, réessaie', upstream_error: 'l’envoi a échoué, réessaie', invalid_argument: 'tu n’as pas le droit d’ajouter ici', quota_exceeded: 'la vidéothèque est pleine' };
+  coffre.surRetour = () => B.connecter(); const MESSAGES = { plein: 'il n’y a plus de place sur cet appareil' };
 })();

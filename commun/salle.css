@@ -34,6 +34,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 #poignee svg { width: 25px; height: 25px; }
 #poignee:hover, #poignee:focus-visible { background: var(--wine2); opacity: 1; transform: translate(0, -50%) scale(1.08); transform-origin: 0 50%; }
 .ferme #poignee, .ouvert #poignee { transform: translate(-110%, -50%); }
+.sans #poignee { transform: translate(-160%, -50%); visibility: hidden; transition: transform .2s, visibility 0s .2s; } /* le jeu montre un panneau qu'elle cacherait */
 .discret #poignee { opacity: .62; }
 @media (max-width: 700px), (max-height: 520px) { #poignee { width: 33px; height: 60px; border-radius: 0 12px 12px 0; } #poignee svg { width: 22px; height: 22px; } }
 @media (max-width: 700px) and (orientation: portrait) { body:not(.discret) { --y: 26%; } } /* au téléphone, la loge et le couloir gardent leur panneau libre */

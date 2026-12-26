@@ -3,7 +3,7 @@ window.K7 = window.K7 || {};
 (() => {
   const K7 = window.K7, $ = s => document.querySelector(s);
   const TROIS = ['js/three.min.js'];
-  const FICHIERS = ['util', 'sons', 'outils3d', 'personnages', 'tele', 'club', 'salon', 'contenu', 'situations', 'cassettes', 'lancers', 'podium', 'banque', 'moteur', 'reseau', 'juge', 'interface', 'coin', 'lobby', 'jeu'];
+  const FICHIERS = ['util', 'sons', 'outils3d', 'personnages', 'tele', 'club', 'salon', 'contenu', 'situations', 'cassettes', 'lancers', 'podium', 'coffre', 'pack', 'banque', 'moteur', 'reseau', 'partage', 'juge', 'interface', 'coin', 'lobby', 'jeu'];
   const script = src => new Promise((ok, non) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = () => { s.remove(); non(new Error('introuvable : ' + src)); }; document.head.append(s); });
 
   // Un souci : on le dit clairement, avec un bouton pour recommencer

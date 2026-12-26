@@ -5,10 +5,11 @@
 //
 // Ma présence : v version, n nom, h tête, at arrivée, a onglet caché, s où je suis (id de l'hôte que je suis,
 // 1 = partie privée), k prêt, l joueurs sur mon écran, t réglages de la table, c décompte, e humeur,
-// g état de la partie que j'héberge, p mes cassettes, o mes votes, z mes lancers
+// g état de la partie que j'héberge, y titres des cassettes distribuées, p mes cassettes, o mes votes, z mes lancers,
+// b ma vidéothèque [combien de memes, son empreinte, sait-on se brancher], w ceux à qui je suis branché (partage.js)
 window.K7 = window.K7 || {};
 (() => {
-  const K7 = window.K7, VERSION = 2;
+  const K7 = window.K7, VERSION = 3;
   let room = null, etat = 'attente', connecte = false, mienne = null, seq = 0, jets = [], surJet = null, surEtat = null, surPerte = null, hoteVu = null, tPerte = null, dernier = '';
   const abonnes = new Set(), vus = new Map(), prevenir = () => abonnes.forEach(f => f());
   const texte = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, ' ').trim().slice(0, n) : '';
@@ -34,7 +35,7 @@ window.K7 = window.K7 || {};
       room = await K7.utiliser('room'); if (!room) { etat = 'absent'; return prevenir(); }
       const finie = () => { etat = 'absent'; connecte = false; prevenir(); }; mienne = { v: VERSION, n: nom, h, at: Date.now(), a: document.hidden ? 1 : null }; R.dire({});
       room.onConnection(v => { const retour = v && !connecte && etat === 'pret'; connecte = v; if (retour) R.dire({}); prevenir(); }, finie); // connexion revenue : on se présente à nouveau
-      room.onPeers(() => { try { recevoir(); } catch (e) { console.warn('réseau', e.message); } prevenir(); }, finie); etat = 'pret'; prevenir();
+      room.onPeers(() => { try { recevoir(); } catch (e) { console.warn('réseau', e.message); } prevenir(); }, finie); etat = 'pret'; K7.partage.demarrer(room); prevenir();
     },
     // Tous ceux qui ont la page ouverte, du premier au dernier arrivé. L'hôte est le premier qui soit au lobby, devant son écran
     gens() {
@@ -49,7 +50,7 @@ window.K7 = window.K7 || {};
     parties: () => R.gens().filter(g => !g.moi && g.brut.g).map(g => ({ chez: g.id, nom: g.nom, etat: lireEtat(g.brut.g) })).filter(p => p.etat && p.etat.ph !== 'fin'),
     // Change ma présence ; une valeur null efface le champ
     dire(o) { if (!mienne) return; Object.assign(mienne, o); room?.presence(mienne).catch(x => console.warn('présence', x.message)); },
-    publier(e) { R.dire({ g: e }); },
+    publier(e, titres) { R.dire({ g: e, y: titres }); },
     choisir(z, m, l) { R.dire({ p: [z, m, ...l] }); },
     voter(z, m, l) { R.dire({ o: [z, m, ...l] }); },
     // Ce qu'un joueur a répondu pour cette manche (chacun peut avoir plusieurs joueurs sur son écran)

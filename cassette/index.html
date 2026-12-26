@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#231a2e">
 <link rel="stylesheet" href="../commun/polices/polices.css?v=82e78bf6">
-<link rel="stylesheet" href="css/style.css?v=efdb63ef">
+<link rel="stylesheet" href="css/style.css?v=d2e6d928">
 </head>
 <body data-ecran="charge">
 
@@ -61,11 +61,13 @@
     <h2 id="v-titre">Vidéothèque</h2>
     <div class="onglets" role="tablist" aria-label="Contenu"><button type="button" role="tab" id="v-onglet-memes" aria-selected="true" aria-controls="v-memes">Memes</button><button type="button" role="tab" id="v-onglet-sit" aria-selected="false" aria-controls="v-sit">Situations</button></div>
     <div id="v-memes" role="tabpanel" aria-labelledby="v-onglet-memes">
-      <label id="v-depot" for="v-fichier"><input id="v-fichier" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif,.mp4,.webm,.mov" multiple><b>Ajouter des vidéos ou des images</b><span>Une minute et 32 Mo maximum par vidéo. Le jeu passe les 12 premières secondes.</span></label>
+      <label id="v-depot" for="v-fichier"><input id="v-fichier" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif,.mp4,.webm,.mov,.zip,application/zip,application/x-zip-compressed" multiple><b>Ajouter des memes</b><span>Des vidéos, des images, ou un fichier .zip qui en est plein. Une minute et 32 Mo maximum par vidéo : le jeu en passe les 12 premières secondes.</span></label>
       <p id="v-etat" class="etat" role="status"></p>
       <p id="v-session" class="aide" hidden></p>
+      <p id="v-outils" class="outils-v" hidden><button type="button" class="lien" id="v-emporter">Tout mettre dans un fichier</button><button type="button" class="lien" id="v-vider">Tout retirer</button></p>
       <ul id="v-liste" class="videos"></ul>
       <p id="v-vide" class="aide">Aucun meme à toi pour l’instant : le jeu tourne avec les 16 memes de démo.</p>
+      <p id="v-recus" class="aide" hidden><span id="v-recus-n"></span> <button type="button" class="lien" id="v-recus-vider">Vider</button></p>
       <div id="v-demos-bloc">
         <label class="bascule"><input type="checkbox" id="v-demo" checked><span><b>Garder les memes de démo</b> Décoche quand tu as au moins 8 memes à toi.</span></label>
         <div id="v-demos"></div>
@@ -123,6 +125,6 @@
 <p id="alerte" role="alert" hidden></p>
 <p id="annonce" class="hors" aria-live="polite"></p>
 
-<script src="js/charge.js?v=7c0b5b96"></script>
+<script src="js/charge.js?v=8cf910a7"></script>
 </body>
 </html>

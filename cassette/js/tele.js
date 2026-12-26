@@ -2,7 +2,7 @@
 window.K7 = window.K7 || {};
 (() => {
   const K7 = window.K7, T = window.THREE;
-  const { boite, matiere, dessin, mesh, mat4 } = K7;
+  const { boite, matiere, dessin, mesh, mat4, clamp } = K7;
   const L = 880, H = 660;
 
   const NUANCEUR = {
@@ -106,6 +106,13 @@ window.K7 = window.K7 || {};
       c.fillStyle = '#0e0a13'; c.fillText(gros, L / 2 + 7, 306); c.fillStyle = '#fbf0d8'; c.fillText(gros, L / 2, 298);
       if (petit) OSD(c, petit, L / 2, 392, 58, 'center', '#ffd23f');
     } }),
+    // Les cassettes sont en route : deux bobines qui tournent, et où on en est
+    attente: (texte, ou) => ({ nom: 'attente', peindre(c, t) {
+      c.fillStyle = '#120c18'; c.fillRect(0, 0, L, H); const a = t * 3.4, p = clamp(ou?.() ?? 0, 0, 1);
+      c.fillStyle = '#fbf0d8'; c.beginPath(); c.roundRect(L / 2 - 210, 150, 420, 232, 20); c.fill(); K7.rayures(c, L / 2 - 210, 334, 420, 30); c.fillStyle = '#231a2e'; c.beginPath(); c.roundRect(L / 2 - 158, 196, 316, 112, 56); c.fill();
+      [-98, 98].forEach((x, i) => { c.save(); c.translate(L / 2 + x, 252); c.fillStyle = '#5b4668'; c.beginPath(); c.arc(0, 0, i ? 30 + 20 * p : 50 - 20 * p, 0, 7); c.fill(); c.rotate(a); c.fillStyle = '#fbf0d8'; c.beginPath(); c.arc(0, 0, 25, 0, 7); c.fill(); c.fillStyle = '#231a2e'; for (let n = 0; n < 6; n++) { c.rotate(Math.PI / 3); c.fillRect(-4, 13, 8, 12); } c.restore(); });
+      OSD(c, texte, L / 2, 488, 62, 'center'); if (ou) { c.fillStyle = 'rgba(251,240,216,.22)'; c.fillRect(L / 2 - 210, 520, 420, 16); c.fillStyle = '#ffb02e'; c.fillRect(L / 2 - 210, 520, 420 * p, 16); }
+    } }),
     // Le décompte des vieilles bobines : 3, 2, 1
     decompte: (pas = .85) => ({ nom: 'decompte', peindre(c, t) {
       const n = Math.max(1, 3 - Math.floor(t / pas)), u = t < pas * 3 ? t / pas % 1 : 1, x = L / 2, y = H / 2; c.fillStyle = '#d8cbb0'; c.fillRect(0, 0, L, H);
@@ -119,7 +126,10 @@ window.K7 = window.K7 || {};
       c.fillStyle = '#0c0910'; c.fillRect(0, 0, L, H);
       montrer(c, media, 0, 0, L, H);
       const bas = o.bandeauHaut ? 150 : H; if (o.coin && !(o.bandeau && o.bandeauHaut)) { triangle(c, 46, 78, 30); OSD(c, o.coin, 84, 80, 50); }
-      if (o.temps !== false) OSD(c, mmss(K7.banque.temps(media)), L - 46, H - 42, 50, 'right');
+      const vient = media.charge && !media.video && !media.image && !media.erreur ? K7.partage.avancement(media.id) : null; // il arrive de chez un autre joueur
+      if (vient != null) { c.fillStyle = 'rgba(12,9,16,.6)'; c.fillRect(0, H - 108, L, 108); OSD(c, 'ÇA ARRIVE…', 46, H - 44, 54); c.fillStyle = 'rgba(251,240,216,.25)'; c.fillRect(330, H - 70, 500, 18); c.fillStyle = '#ffb02e'; c.fillRect(330, H - 70, 500 * vient, 18); }
+      else if (media.erreur) { c.fillStyle = 'rgba(12,9,16,.6)'; c.fillRect(0, H - 108, L, 108); OSD(c, 'PERDUE EN ROUTE', L / 2, H - 42, 58, 'center', '#ffb02e'); }
+      else if (o.temps !== false) OSD(c, mmss(K7.banque.temps(media)), L - 46, H - 42, 50, 'right');
       if (o.bandeau) {
         c.fillStyle = '#fbf0d8'; c.fillRect(0, bas - 150, L, 150); K7.rayures(c, 0, o.bandeauHaut ? 146 : H - 168, L, 22);
         c.fillStyle = '#231a2e'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; let px = 72; do { c.font = `${px}px "Bowlby One", Impact, sans-serif`; px -= 3; } while (c.measureText(o.bandeau).width > (o.points ? L - 310 : L - 90) && px > 24);

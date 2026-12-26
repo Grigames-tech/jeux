@@ -53,7 +53,7 @@ window.K7 = window.K7 || {};
       const s = JSON.stringify([liste.map(j => [j.id, j.tete, j.couleur]), pl]); if (s !== signature || sec) { signature = s; salon.accueillir(liste.map((j, i) => ({ id: j.id, tete: j.tete, couleur: j.couleur, pos: pl[i] })), sec); humeurs.forEach((_, id) => { if (!liste.some(j => j.id === id)) humeurs.delete(id); }); }
       club.libre.visible = libre; if (libre) { const p = pl.at(-1); club.libre.position.set(p.x, p.y, p.z); } club.estrade.visible = salon.etroit(); salon.montrer(pl.flatMap(p => [[p.x - .62, p.y, p.z + .5], [p.x + .62, p.y, p.z + .5], [p.x, p.y + 2.3, p.z]]));
       liste.forEach(j => { const h = j.absent ? 'ennui' : j.pret ? 'pret' : 'repos', av = humeurs.get(j.id); if (h !== av && perso(j.id)) { humeurs.set(j.id, h); perso(j.id).ressentir(h); if (av && h === 'pret' && !j.moi) sons.jouer('ding', { f: 1180 }); } });
-      etiquettes(m, libre); comptoir(m);
+      if (m.maitre && m.autres.length && !compte) K7.partage.donner(liste.length, banque.memes()); etiquettes(m, libre); comptoir(m);
     }
     function etiquettes(m, libre) {
       const z = $('#etiquettes'), ajout = $('#e-ajout'), voulus = new Set(liste.map(j => j.id)); [...z.children].forEach(e => { if (e !== ajout && !voulus.has(e.dataset.id)) e.remove(); }); ajout.hidden = !libre;
@@ -96,14 +96,14 @@ window.K7 = window.K7 || {};
     function toucher(id) { const j = liste.find(x => x.id === id); if (!j) return; if (j.moi || (j.bot && monde().maitre)) ouvrirFiche(id); else jeter(['j', id]); }
 
     // ---------- La télé du vidéoclub ----------
-    // En boucle : le titre, une situation, une réponse. On comprend le jeu sans rien lire.
+    // En boucle : le titre, une situation, une réponse (un meme déjà sur cet appareil, s'il y en a). On comprend le jeu sans rien lire.
     const EXEMPLES = K7.SITUATIONS.filter(x => !x.x.includes('{')); let tour = 0, sit = tirer(EXEMPLES), vu = null, extrait = null, minuterie = null;
     const puis = (ms, f) => { clearTimeout(minuterie); minuterie = setTimeout(f, ms); }, couper = () => { if (extrait) banque.arreter(extrait); extrait = vu = null; };
     function boucle() {
       couper(); const e = tour++ % 3, p = perso(id0), h = base(liste[0]);
       if (e === 0) { salon.tele.passer(PROG.accueil()); puis(tour < 3 ? 6500 : 5000, boucle); }
       else if (e === 1) { sit = tirer(EXEMPLES); salon.tele.passer(PROG.situation(sit.x, 'SITUATION', 34)); p?.ressentir('reflechir', 4, h); puis(4600, boucle); }
-      else { const l = banque.memes(), d = tirer(l.filter(m => sit.g.includes(m.g[0]))) || tirer(l); extrait = d.id; salon.tele.passer(PROG.video(banque.media(d.id), { coin: 'RÉPONSE' }), { fait: () => extrait === d.id && banque.lire(d.id, { volume: 0 }) }); plus(900, () => extrait === d.id && p?.ressentir(tirer(['rire', 'rire', 'choc', 'applaudir']), 2.4, h)); puis((Math.min(d.duree, 7) + .9) * 1000, boucle); }
+      else { const tous = banque.memes(), la = tous.filter(m => banque.aPortee(m.id)), l = la.length > 3 ? la : K7.DEMOS, d = tirer(l.filter(m => sit.g.includes(m.g[0]))) || tirer(l); extrait = d.id; salon.tele.passer(PROG.video(banque.media(d.id), { coin: 'RÉPONSE' }), { fait: () => extrait === d.id && banque.lire(d.id, { volume: 0, p: 4 }) }); plus(900, () => extrait === d.id && p?.ressentir(tirer(['rire', 'rire', 'choc', 'applaudir']), 2.4, h)); puis((Math.min(d.duree, 7) + .9) * 1000, boucle); }
     }
     // Une jaquette choisie, ou un coup de zapette : le meme passe avec le son
     function regarder(id) {
@@ -133,7 +133,7 @@ window.K7 = window.K7 || {};
         if (g.compte !== comptes.get(g.id)) { if (comptes.has(g.id) && g.hote && g.compte) depart = true; comptes.set(g.id, g.compte); }
       });
       const p = R.parties().find(x => !quittees.has(x.etat.z) && x.etat.j.some(j => !j.b && pair(j.i) === id0)); if (p) return rejoindre(p.chez);
-      dessiner(); if (depart && !compte) return decompter(() => plus(6000, () => { compte = null; revenir(); })); // l'hôte a lancé : sa partie arrive juste après
+      dessiner(); if (depart && !compte) return decompter(() => plus(12000, () => { compte = null; revenir(); })); // l'hôte a lancé : sa partie arrive juste après
       if (neufs.length && !compte) { sons.jouer('ding'); UI.dire(`${neufs[0].nom} vient d’entrer.`); if (!vu) { salon.tele.passer(PROG.message(neufs[0].nom.toUpperCase(), 'VIENT D’ENTRER')); couper(); tour = 0; puis(2400, boucle); } }
     }
 

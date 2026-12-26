@@ -8,12 +8,15 @@ window.K7 = window.K7 || {};
   const MAIN = 6;
 
   // opt : { joueurs:[{id,nom,tete,couleur,type:'humain'|'bot'}], manches, memes:[...], tirage (donne une situation {x, g} à chaque appel),
-  //         enLigne (temps limité), parEcran (joueurs sur un même écran, au plus), juge (fonction ou null), z (nom de la partie), surChange }
+  //         enLigne (temps limité), parEcran (joueurs sur un même écran, au plus), juge (fonction ou null), z (nom de la partie), surChange,
+  //         donne (les premières cassettes à distribuer, déjà en route chez les autres), dispo (ce meme est-il encore accessible ?),
+  //         pret (ce meme est-il arrivé chez tout le monde ? true, ou une promesse) }
   K7.creerMoteur = opt => {
     const memes = new Map(opt.memes.map(m => [m.id, m])), r = Math.random;
     const joueurs = opt.joueurs.map(j => ({ i: j.id, n: j.nom, t: j.tete, c: j.couleur, p: 0, b: j.type === 'bot' ? 1 : 0 }));
     const mains = {}, histo = [];
-    let pioche = [], cites = [], minuteur = null, fin = false, bots = [], choix = {}, votes = {}, lancers = [], sitCourante = null, verdict = null;
+    const sortis = new Set(), dispo = id => !opt.dispo || opt.dispo(id); // sortis : déjà distribués dans cette partie
+    let pioche = (opt.donne || []).filter(id => memes.has(id)), cites = [], minuteur = null, fin = false, bots = [], choix = {}, votes = {}, lancers = [], sitCourante = null, verdict = null;
     const e = { z: opt.z || '', ph: 'attente', m: 0, mt: opt.manches, s: '', j: joueurs, h: mains, ok: [], d: [], k: -1, max: 0, jg: null, g: -1, n: 0 }, enPlus = Math.max(0, (opt.parEcran || 1) - 1);
 
     const dire = () => { e.n++; opt.surChange(JSON.parse(JSON.stringify(e))); }; // l'affichage reçoit une copie, comme par le réseau
@@ -23,12 +26,15 @@ window.K7 = window.K7 || {};
 
     function piocher(main) {
       for (let essai = 0; essai < 2; essai++) {
-        const i = pioche.findIndex(id => !main.includes(id)); if (i >= 0) return pioche.splice(i, 1)[0];
-        const pris = new Set(Object.values(mains).flat()); const l = [...memes.keys()].filter(id => !pris.has(id)); pioche.push(...K7.melanger(l.length ? l : [...memes.keys()], r));
+        const i = pioche.findIndex(id => !main.includes(id) && dispo(id)); if (i >= 0) { const id = pioche.splice(i, 1)[0]; sortis.add(id); return id; }
+        const pris = new Set(Object.values(mains).flat()), tout = [...memes.keys()].filter(dispo), libres = tout.filter(id => !pris.has(id)), neufs = libres.filter(id => !sortis.has(id)); if (!neufs.length) sortis.clear(); pioche = K7.melanger(neufs.length ? neufs : libres.length ? libres : tout, r);
       }
-      return K7.tirer([...memes.keys()], r);
+      return K7.tirer([...memes.keys()].filter(dispo), r) || K7.tirer([...memes.keys()], r);
     }
-    function distribuer() { const n = Math.min(MAIN, memes.size); joueurs.forEach(j => { const m = mains[j.i] = (mains[j.i] || []).slice(); while (m.length < n) m.push(piocher(m)); }); }
+    // Celui qui apportait les memes est parti ? Les démos prennent la place de ceux que plus personne n'a
+    const completer = () => { const reste = [...memes.keys()].filter(dispo).length; if (reste < memes.size && reste < joueurs.length * MAIN + 4) K7.DEMOS.forEach(d => memes.set(d.id, d)); };
+    function distribuer() { completer(); const n = Math.min(MAIN, memes.size); joueurs.forEach(j => { const m = mains[j.i] = (mains[j.i] || []).filter(dispo); while (m.length < n) m.push(piocher(m)); }); }
+    function reparer() { if (e.ph !== 'situation' && e.ph !== 'choix') return; let n = 0; joueurs.forEach(j => { const m = mains[j.i]; if (!choix[j.i]) m?.forEach((id, i) => { if (dispo(id)) return; completer(); m[i] = piocher(m); n++; }); }); if (n) dire(); }
     function situation() {
       sitCourante = opt.tirage(); if (!sitCourante.x.includes('{')) return K7.espaces(sitCourante.x);
       if (!cites.length) cites = K7.melanger(joueurs, r); const a = cites.pop(), b = K7.tirer(joueurs.filter(j => j !== a), r) || a; return K7.remplir(sitCourante.x, a.n, b.n); // chacun son tour d'être cité
@@ -58,8 +64,9 @@ window.K7 = window.K7 || {};
       e.d = K7.melanger([...par].map(([m, a]) => ({ m, a })), r); lancers = e.d.map(() => ({ tomate: 0, rose: 0, popcorn: 0 })); e.ph = 'lecture'; e.k = -1; e.ok = []; suivante();
     }
     function suivante() {
-      if (e.ph !== 'lecture') return; if (e.k >= e.d.length - 1) return debutVote(); e.k++; e.max = 0; dire();
-      apres(Math.min(memes.get(e.d[e.k].m)?.duree || 4, K7.banque.MAX_LECTURE) * 1000 + 7000, suivante); // filet de sécurité si la vidéo ne se lance pas
+      if (e.ph !== 'lecture') return; clearTimeout(minuteur); if (e.k >= e.d.length - 1) return debutVote(); e.max = 0;
+      const k = e.k + 1, va = () => { if (fin || e.ph !== 'lecture' || e.k !== k - 1) return; e.k = k; dire(); apres(Math.min(memes.get(e.d[k].m)?.duree || 4, K7.banque.MAX_LECTURE) * 1000 + 7000, suivante); }; // filet de sécurité si la vidéo ne se lance pas
+      const pret = opt.pret ? opt.pret(e.d[k].m) : true; if (pret === true) return va(); if (!k) dire(); pret.then(va, va); // on ne lance la cassette que quand tout le monde l'a reçue
     }
     const options = id => e.d.map((d, k) => k).filter(k => !e.d[k].a.includes(id)); // on ne vote jamais pour sa cassette
     function debutVote() {
@@ -110,7 +117,7 @@ window.K7 = window.K7 || {};
     }
 
     return {
-      etat: e, demarrer: manche, jouer, voter,
+      etat: e, demarrer: manche, jouer, voter, reparer,
       situationVue: () => { if (e.ph === 'situation') { clearTimeout(minuteur); debutChoix(); } },
       lectureFinie: k => { if (e.ph === 'lecture' && k === e.k) { clearTimeout(minuteur); suivante(); } },
       suite: () => { if (e.ph === 'resultat') { clearTimeout(minuteur); manche(); } },

@@ -27,7 +27,9 @@ window.K7 = window.K7 || {};
     images: { tetes: {} }, icone, outil: 'tomate', NOMS, nomPropre,
     tete: (id, cls = 'tete') => el('img', { class: cls, src: UI.images.tetes[id] || '', alt: '', width: 48, height: 48 }),
     couleur: id => (K7.TETES.find(t => t.id === id) || K7.TETES[0]).pull,
-    ecran(nom) { document.body.dataset.ecran = nom; document.querySelectorAll('[data-pour]').forEach(e => { e.hidden = !e.dataset.pour.split(' ').includes(nom); }); },
+    ecran(nom) { document.body.dataset.ecran = nom; document.querySelectorAll('[data-pour]').forEach(e => { e.hidden = !e.dataset.pour.split(' ').includes(nom); }); UI.poignee(); },
+    // La poignée du Grand Duel, au bord gauche, se range quand un panneau passerait dessous
+    poignee() { window.SALLE?.poignee?.(![...document.querySelectorAll('.feuille')].some(f => f.getClientRects().length && f.getBoundingClientRect().left < 34)); },
     // place prise par les panneaux, pour que la 3D se cadre dans ce qui reste
     marges(cote, sel) { const e = $(sel); if (!e || e.hidden) return 0; const r = e.getBoundingClientRect(); return cote === 'h' ? r.bottom : cote === 'b' ? innerHeight - r.top : cote === 'd' ? innerWidth - r.left : r.right; },
     dire(t) { $('#annonce').textContent = t; },
@@ -49,27 +51,38 @@ window.K7 = window.K7 || {};
     // vidéothèque
     const onglets = [['#v-onglet-memes', '#v-memes'], ['#v-onglet-sit', '#v-sit']]; onglets.forEach(([b, z]) => clic(b, () => onglets.forEach(([b2, z2]) => { $(b2).setAttribute('aria-selected', b2 === b); $(z2).hidden = z2 !== z; })));
     const depot = $('#v-depot'), fichier = $('#v-fichier'), ajouter = async f => {
-      if (!f.length || depot.classList.contains('occupe')) return; depot.classList.add('occupe'); const etat = $('#v-etat'); etat.className = 'etat'; const { ok, soucis } = await K7.banque.importer(f, t => { etat.textContent = t; }); depot.classList.remove('occupe');
-      etat.replaceChildren(...[ok && el('span', { class: 'bien' }, pluriel(ok, 'meme ajouté', 'memes ajoutés') + (K7.banque.peutAjouter ? '.' : ', gardés tant que la page reste ouverte.')), ...soucis.map(s => el('span', { class: 'souci' }, s))].filter(Boolean)); if (ok) K7.sons.jouer('valide'); fichier.value = '';
+      if (!f.length || depot.classList.contains('occupe')) return; depot.classList.add('occupe'); const etat = $('#v-etat'); etat.className = 'etat'; etat.textContent = 'J’ouvre…'; const { ok, deja, soucis } = await K7.banque.importer(f, t => { etat.textContent = t; }); depot.classList.remove('occupe');
+      etat.replaceChildren(...[ok && el('span', { class: 'bien' }, pluriel(ok, 'meme ajouté', 'memes ajoutés') + (K7.banque.garde ? `, ${ok > 1 ? 'rangés' : 'rangé'} sur cet appareil.` : ', le temps que la page reste ouverte.')), deja && el('span', {}, deja > 1 ? `${deja} étaient déjà là.` : 'Un était déjà là.'), ...soucis.slice(0, 6).map(s => el('span', { class: 'souci' }, s)), soucis.length > 6 && el('span', { class: 'souci' }, `… et ${soucis.length - 6} de plus.`)].filter(Boolean)); if (ok) K7.sons.jouer('valide'); fichier.value = '';
     };
     fichier.addEventListener('change', () => ajouter(fichier.files)); ['dragover', 'dragenter'].forEach(n => document.addEventListener(n, e => { e.preventDefault(); if (document.body.dataset.ecran === 'videotheque') depot.classList.add('survol'); })); ['dragleave', 'drop'].forEach(n => document.addEventListener(n, () => depot.classList.remove('survol')));
     document.addEventListener('drop', e => { e.preventDefault(); if (document.body.dataset.ecran === 'videotheque') ajouter([...e.dataTransfer.files]); });
     $('#v-form').addEventListener('submit', async e => { e.preventDefault(); const c = $('#v-nouvelle'); if (await K7.banque.ajouterSituation(c.value)) { c.value = ''; K7.sons.jouer('valide'); } c.focus(); });
     $('#v-demo').addEventListener('change', e => K7.banque.regler({ demo: e.target.checked })); $('#v-base').addEventListener('change', e => K7.banque.regler({ base: e.target.checked }));
+    // deux gestes pour ce qui efface : le bouton demande d'abord si c'est sûr
+    const deuxFois = (sel, f) => { const b = $(sel), t = b.textContent; let m = null; const calme = () => { clearTimeout(m); m = null; b.textContent = t; }; b.addEventListener('click', () => { if (m) { calme(); f(); } else { b.textContent = 'Vraiment ?'; m = setTimeout(calme, 3200); } }); };
+    deuxFois('#v-vider', () => K7.banque.vider()); deuxFois('#v-recus-vider', () => K7.banque.viderRecus());
+    clic('#v-emporter', async () => {
+      const b = $('#v-emporter'), t = b.textContent; if (b.disabled) return; b.disabled = true;
+      try { const z = await K7.banque.emporter(x => { b.textContent = x; }), d = await K7.utiliser('downloads'); await d.save({ filename: 'mes-memes-cassette-toi.zip', data: z }); } catch (e) { console.warn('emporter', e.message); UI.alerte('Le fichier n’a pas pu être préparé.'); } b.disabled = false; b.textContent = t;
+    });
     UI.apercu = actions.apercu; K7.banque.surChange(() => { compter(); if (document.body.dataset.ecran === 'videotheque') UI.videotheque(); }); compter();
   };
-  const compter = () => { $('#l-video-n').textContent = pluriel(K7.banque.memes().length, 'meme'); };
+  const compter = () => { const [ici, tout] = K7.partage.avance, n = pluriel(K7.banque.memes().length, 'meme'); $('#l-video-n').textContent = ici < tout ? `${n}, ça arrive : ${Math.round(100 * ici / tout)} %` : n; };
 
   // Ce qu'on était en train d'écrire, gardé quand une nouvelle version recharge la page
   UI.garder = () => ({ sit: $('#v-nouvelle').value, onglet: $('#v-sit').hidden ? 0 : 1 });
   UI.reprendre = d => { if (d.sit) $('#v-nouvelle').value = String(d.sit); if (d.onglet) $('#v-onglet-sit').click(); };
 
   // ---------- Vidéothèque ----------
-  const vignette = id => { const c = el('canvas', { width: 128, height: 96, class: 'vignette' }), m = K7.banque.media(id), p = () => { if (m.affiche) K7.cadrer(c.getContext('2d'), m.affiche, 0, 0, 128, 96); }; p(); if (!m.affiche) m.afficheChargee.then(p); return c; };
+  // Une vignette ne se charge qu'en arrivant à l'écran : il peut y en avoir des centaines
+  const guet = window.IntersectionObserver ? new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { guet.unobserve(e.target); e.target.peindre(); } }), { rootMargin: '240px' }) : null;
+  const vignette = id => { const c = el('canvas', { width: 128, height: 96, class: 'vignette' }); c.peindre = () => { const m = K7.banque.media(id), p = () => { if (m.affiche) K7.cadrer(c.getContext('2d'), m.affiche, 0, 0, 128, 96); }; p(); if (!m.affiche) m.afficheChargee.then(p); }; if (guet) guet.observe(c); else c.peindre(); return c; };
   UI.vignette = vignette; const lignesV = new Map(); UI.videotheque = () => { dessinerVideos(); dessinerSituations(); };
   function dessinerVideos() {
-    const b = K7.banque, l = b.persos(), z = $('#v-liste'); $('#v-demo').checked = b.reglages.demo; $('#v-base').checked = b.reglages.base; $('#v-vide').hidden = l.length > 0; $('#v-session').hidden = b.etat === 'attente' || b.peutAjouter;
-    $('#v-session').textContent = b.etat === 'pret' ? 'Seul le propriétaire de la page peut ajouter des memes pour tout le monde. Ce que tu ajoutes ici reste jusqu’à la fermeture de la page.' : 'Ici, tes memes restent jusqu’à la fermeture de la page.';
+    const b = K7.banque, l = b.persos(), z = $('#v-liste'); $('#v-demo').checked = b.reglages.demo; $('#v-base').checked = b.reglages.base; $('#v-vide').hidden = l.length > 0; const venus = K7.partage.catalogues().reduce((a, c) => a + c.memes.size, 0); $('#v-vide').textContent = 'Aucun meme à toi pour l’instant' + (venus ? `, mais les autres joueurs en apportent ${venus}.` : ' : le jeu tourne avec les 16 memes de démo.'); $('#v-session').hidden = b.etat === 'attente';
+    const mo = m => { const x = b.poids(m) / 1e6; return x < 1 ? 'moins d’un Mo' : `${Math.round(x)} Mo`; }, r = b.recus.size;
+    $('#v-session').textContent = !b.garde ? 'Ton navigateur ne veut rien garder (navigation privée ?) : tes memes partiront quand tu fermeras la page.' : (l.length ? `${pluriel(l.length, 'meme')} à toi, ${mo(b.miens)}, sur cet appareil seulement. ` : 'Tes memes restent sur cet appareil. ') + 'En ligne, ils vont tout droit chez les autres joueurs, sans être publiés nulle part.';
+    $('#v-outils').hidden = !l.length; $('#v-recus').hidden = !r; $('#v-recus-n').textContent = `${pluriel(r, 'meme reçu', 'memes reçus')} des autres joueurs, ${mo(b.recus)}, ${r > 1 ? 'gardés' : 'gardé'} pour ne pas ${r > 1 ? 'les' : 'le'} retélécharger.`;
     for (const [id, li] of lignesV) if (!l.some(m => m.id === id)) { li.remove(); lignesV.delete(id); }
     l.forEach((m, i) => { let li = lignesV.get(m.id); if (!li) { li = ligneVideo(m); lignesV.set(m.id, li); } else { const c = li.querySelector('input'); if (document.activeElement !== c) c.value = m.titre; } if (z.children[i] !== li) z.insertBefore(li, z.children[i] || null); });
     const d = $('#v-demos'); if (!d.children.length) d.append(...K7.DEMOS.map(m => el('button', { type: 'button', class: 'demo', onclick() { UI.apercu(m.id); } }, vignette(m.id), el('span', {}, m.titre)))); $('#v-demos-bloc').classList.toggle('eteint', !b.reglages.demo && l.length >= 8);
@@ -107,13 +120,13 @@ window.K7 = window.K7 || {};
 
   // Le verdict : une ligne par cassette, de la plus aimée à la moins aimée
   UI.resultats = (e, o) => {
-    const z = $('#resultats'); z.hidden = !e; if (!e) return; const nom = id => e.j.find(j => j.i === id), l = e.d.map((d, k) => ({ d, k })).sort((a, b) => (b.k === e.g) - (a.k === e.g) || b.d.pt - a.d.pt);
+    const z = $('#resultats'); z.hidden = !e; UI.poignee(); if (!e) return; const nom = id => e.j.find(j => j.i === id), l = e.d.map((d, k) => ({ d, k })).sort((a, b) => (b.k === e.g) - (a.k === e.g) || b.d.pt - a.d.pt);
     $('#r-liste').replaceChildren(...l.map(({ d, k }) => el('li', { class: k === e.g ? 'gagne' : '' }, el('button', { type: 'button', class: 'voir', 'aria-label': 'Revoir ' + (K7.banque.meme(d.m)?.titre || 'ce meme'), onclick() { o.revoir(k); } }, vignette(d.m), el('span', { class: 'no' }, String(k + 1))),
       el('div', { class: 'qui' }, el('strong', {}, d.a.map(a => nom(a)?.n || '?').join(' + ')), el('span', { class: 'marqueur' }, K7.banque.meme(d.m)?.titre || 'Cassette effacée'), el('span', { class: 'voix' }, d.v.map(v => nom(v) && UI.tete(nom(v).t)), d.jg ? el('b', { class: 'jaune' }, 'juge') : null, d.plein ? el('b', {}, 'carton plein') : null, d.a.length > 1 ? el('b', {}, 'même cerveau') : null, !d.v.length && !d.jg ? el('small', {}, d.l.tomate > 2 ? `${d.l.tomate} tomates` : 'aucune voix') : null)), el('span', { class: 'pts' }, '+' + d.pt))));
     const j = $('#r-juge'); j.hidden = !e.jg?.t; if (e.jg?.t) { $('#r-juge-texte').textContent = e.jg.t; } const b = $('#r-suite'); b.hidden = !o.suite; b.textContent = e.m >= e.mt ? 'Voir le podium' : 'Manche suivante'; b.onclick = o.suite; $('#r-attente').hidden = !!o.suite;
   };
   UI.fin = (e, o) => {
-    const z = $('#fin'); z.hidden = !e; if (!e) return; const nom = l => l.map(i => e.j.find(j => j.i === i)?.n || '?').join(' et '), l = e.j.slice().sort((a, b) => b.p - a.p); const g = l.filter(j => j.p === l[0].p);
+    const z = $('#fin'); z.hidden = !e; UI.poignee(); if (!e) return; const nom = l => l.map(i => e.j.find(j => j.i === i)?.n || '?').join(' et '), l = e.j.slice().sort((a, b) => b.p - a.p); const g = l.filter(j => j.p === l[0].p);
     $('#f-titre').textContent = g.length > 1 ? `${g.map(j => j.n).join(' et ')} à égalité` : `${l[0].n} gagne la soirée`; $('#f-liste').replaceChildren(...l.map((j, i) => el('li', {}, UI.tete(j.t), el('span', { class: 'marqueur' }, j.n), el('span', { class: 'pts' }, pluriel(j.p, 'point')))));
     const prix = []; if (e.or) prix.push(el('p', {}, el('b', { class: 'or' }, 'Cassette d’or'), ` ${nom(e.or.a)} avec « ${K7.banque.meme(e.or.m)?.titre || '?'} »`)); if (e.to) prix.push(el('p', {}, el('b', { class: 'tomate' }, 'Tomate d’or'), ` ${nom(e.to.a)}, ${pluriel(e.to.n, 'tomate')} sur « ${K7.banque.meme(e.to.m)?.titre || '?'} »`)); $('#f-prix').replaceChildren(...prix);
     const b = $('#f-encore'); b.hidden = !o.encore; b.onclick = o.encore; $('#f-lobby').onclick = o.lobby;

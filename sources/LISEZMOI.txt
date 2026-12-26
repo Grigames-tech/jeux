@@ -19,6 +19,8 @@ OÙ TROUVER QUOI
     musique/            les musiques du Sommet
   magnat/             fabriqué : ses vraies sources sont dans sources/magnat/ (voir LISEZMOI.txt là-bas)
   sortilege/ loups/ cassette/ bouge/ train/ seance/ noir/     un jeu = un dossier, à modifier directement
+    cassette/js/coffre.js, pack.js     les memes de chacun, rangés sur son appareil, et le fichier .zip pour les emporter
+    cassette/js/partage.js             en ligne, ces memes vont directement d'un appareil à l'autre
   sources/            jamais chargé par les joueurs : Magnat, le studio de musique, les outils d'essai
 
 AJOUTER UN JEU
@@ -47,6 +49,7 @@ ESSAYER  (il faut Node et Playwright ; dans sources/tests/)
   telephone, tailles, poignee      mise en page, et là où la petite porte ne gêne aucun bouton
   magnat-seul                      Magnat par son ancienne adresse, sans la salle
   invitation, aide                 le billet d'invitation, les règles, les réglages
+  memes                            Cassette-toi : les memes d'un joueur arrivent chez les autres (memes coffre, seul, voisin, part : voir en haut du fichier)
   image, tuiles, image-lien, icone, polices      fabriquent les vignettes, l'image du lien, l'icône et le dossier des polices
   GD_URL=https://grigames-tech.github.io/jeux/ node tous.js      les mêmes essais sur le vrai site
 
@@ -56,6 +59,7 @@ LES MUSIQUES DU SOMMET  (sources/musique/ ; Python avec numpy, scipy, numba, et 
 
 À SAVOIR AVANT DE MODIFIER
   Cet espace est public : aucun nom, aucune photo, aucune adresse. Les prénoms des essais (Camille, Sacha, Noa…) sont inventés.
+  Les memes que les joueurs ajoutent dans Cassette-toi ne viennent jamais ici, ni sur les relais : seuls les 16 de démo sont dans l'espace.
   Tout est original : pas d'image, de personnage, de logo ni de musique d'une œuvre connue. Les questions de culture peuvent en parler.
   Les textes restent neutres (aucun genre supposé pour les joueurs).
   Pas de raccourci de fichier (lien symbolique) : la publication du site peut échouer.
