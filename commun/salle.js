@@ -51,10 +51,10 @@
   }
   const vide = () => { poses.clear(); if (!cadre) return; try { cadre.contentWindow.GD_quitte?.(); } catch { } cadre.remove(); cadre = null; };
   function poser(id, avant) {
-    vide(); const j = jeuDe(id), n = ++poser.n; jeu = j ? id : 'duel'; retour = j ? '' : jeuDe(avant) ? avant : ''; lieu = j ? id : retour ? 'couloir' : 'loge'; quoi = ''; dis();
+    vide(); poser.clic = false; const j = jeuDe(id), n = ++poser.n; jeu = j ? id : 'duel'; retour = j ? '' : jeuDe(avant) ? avant : ''; lieu = j ? id : retour ? 'couloir' : 'loge'; quoi = ''; dis();
     D.title = j ? `${j.t} — Le Grand Duel` : 'Le Grand Duel'; ['--yd', '--yc'].forEach((k, i) => D.documentElement.style.setProperty(k, (j?.y?.[i] ?? 42) + '%')); B.toggle('discret', !!j); B.remove('sans');
     const f = cadre = D.createElement('iframe'); f.title = j ? j.t : 'La loge et le couloir'; f.allow = 'fullscreen; autoplay; gamepad; accelerometer; gyroscope; magnetometer; microphone; clipboard-write; screen-wake-lock';
-    const pret = () => { if (n !== poser.n || pret.f) return; pret.f = true; $('poignee').hidden = false; rideau(false); try { f.focus(); f.contentWindow.focus(); } catch { } if (j && !garde.lis('vu')) { garde.mets('vu', 1); setTimeout(() => { if (jeu === id) mot(null, 'La porte du couloir reste ici'); }, 2600); } };
+    const pret = () => { if (n !== poser.n || pret.f) return; pret.f = true; $('poignee').hidden = false; rideau(false); try { f.focus(); f.contentWindow.focus(); } catch { } if (j && !garde.lis('vu')) setTimeout(() => { if (n === poser.n && !poser.clic) { garde.mets('vu', 1); mot(null, 'La porte du couloir reste ici'); } }, 2600); }; // déjà occupé : ce sera pour la prochaine fois
     poser.pret = pret; f.addEventListener('load', () => setTimeout(pret, j ? 260 : 1500)); setTimeout(pret, 12e3); f.src = jeu + '/' + (GD.V ? '?v=' + GD.V : ''); $('scene').replaceChildren(f);
   }
   poser.n = 0;
@@ -69,8 +69,8 @@
 
   /* ---------- les petits mots ---------- */
   let tMot = 0; const taire = () => { clearTimeout(tMot); $('avis').hidden = true; };
-  function mot(g, html, ou) {
-    const a = $('avis'), direct = ou && ou !== jeu && (jeu !== 'duel' || lieu !== 'plateau') && jeuDe(ou) && jeu === 'duel'; if ($('tiroir').open || $('billet').open || B.contains('ferme')) return;
+  function mot(g, html, ou) { // sans joueur (g vide), c'est un simple conseil : le premier clic l'efface
+    const a = $('avis'), direct = ou && ou !== jeu && (jeu !== 'duel' || lieu !== 'plateau') && jeuDe(ou) && jeu === 'duel'; if ($('tiroir').open || $('billet').open || B.contains('ferme')) return; mot.conseil = !g;
     a.innerHTML = `${g ? tete(g) : ''}<span>${html}${direct ? '<small>Rejoindre</small>' : ''}</span>`; a.onclick = () => { taire(); direct ? aller(ou) : tiroir(); }; a.hidden = true; void a.offsetWidth; a.hidden = false; clearTimeout(tMot); tMot = setTimeout(taire, g ? 6500 : 5200);
   }
   let tCoupe = 0; L.surEtat(e => { // une coupure ne s'affiche que si elle dure, et que quelqu'un est là
@@ -116,7 +116,7 @@ ${peut ? `<button class="b plat" data-a="plein" id="t-plein">${ic(plein ? 'petit
     surEtat: f => { const x = pose('etat', f); f(L.etat); return x; }, canal: (n, h) => L.canal(n, h),
     moi: () => ({ ...profil }), profil: p => { profil = { ...profil, ...p }; garde.mets('profil', profil); dis(); if (attendu && jeu === 'duel') previens('gens'); },
     gens: () => gens, surGens: f => { const x = pose('gens', f); f(); return x; }, lieu: (l, q = '') => { if (l === lieu && q === quoi) return; lieu = l; quoi = q; dis(); peindre(); },
-    poignee: v => B.toggle('sans', !v), aller: (id, o) => aller(id, o), oublie: () => { attendu = ''; }, inviter: billet, tiroir, lien, touche: () => { if (!$('avis').hidden && TACT) taire(); }, pret: () => poser.pret?.(), reessaie: A.reessaie,
+    poignee: v => B.toggle('sans', !v), aller: (id, o) => aller(id, o), oublie: () => { attendu = ''; }, inviter: billet, tiroir, lien, touche: () => { poser.clic = true; if (!$('avis').hidden && (TACT || mot.conseil)) taire(); }, pret: () => poser.pret?.(), reessaie: A.reessaie,
     plein: async v => { const h = D.documentElement; if (v) { const f = h.requestFullscreen || h.webkitRequestFullscreen; if (!f) throw new Error('pas de plein écran ici'); await f.call(h, { navigationUI: 'hide' }); } else if (D.fullscreenElement || D.webkitFullscreenElement) await (D.exitFullscreen || D.webkitExitFullscreen).call(D); }
   };
   L.surEtat(e => previens('etat', e));
