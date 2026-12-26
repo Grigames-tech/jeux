@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8">
+<!-- image d'aperçu du lien (1200 × 630) : quatre plateaux en bandes inclinées, le logo par-dessus -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@600&display=swap">
+<style>
+html,body{margin:0}
+body{width:1200px;height:630px;position:relative;overflow:hidden;background:#fff}
+.b{position:absolute;top:0;bottom:0;background-repeat:no-repeat}
+.v{position:absolute;inset:0;background:radial-gradient(62% 62% at 50% 52%,rgba(9,14,30,.6),rgba(9,14,30,.26) 64%,rgba(9,14,30,0) 100%)}
+h1{position:absolute;left:0;right:0;top:206px;margin:0;text-align:center;font:196px/1 'Alfa Slab One',serif;letter-spacing:.02em;color:#fffaf0;
+ text-shadow:0 5px 0 #f07b1a,0 10px 0 #c4560a,0 14px 0 #7d3406,0 26px 40px rgba(0,0,0,.75);-webkit-text-stroke:3px #24120a;paint-order:stroke fill}
+p{position:absolute;left:50%;top:438px;margin:0;transform:translateX(-50%) rotate(-1.6deg);white-space:nowrap;font:600 40px/1 'Oswald',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#fff;background:#d8322f;padding:17px 32px 19px;border-radius:9px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+</style>
+<script>
+const S=[['lma',800,-6,-132],['cosmo',800,-44,-134],['wtf',800,0,-168],['cine',800,0,-112]],K=74,W=(1200+K)/4;
+document.write(S.map(([t,z,x,y],i)=>{const l=i*W-K,w=W+K,g=i?3:0,h=i<3?3:0;return `<div class="b" style="left:${l}px;width:${w}px;background-image:url(${new URLSearchParams(location.search).get('d')}/vig-${t}.png);background-size:${z}px;background-position:${x}px ${y}px;clip-path:polygon(${K+g}px 0,${w-h}px 0,${w-K-h}px 100%,${g}px 100%)"></div>`}).join(''));
+</script>
+<div class="v"></div><h1>MAGNAT</h1><p>Clique et joue · 2 à 6 joueurs</p>

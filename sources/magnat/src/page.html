@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f2717">
+<title>Magnat — Édition Le Mans × Arlon</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Achète des terrains, construis des hôtels, ruine tes potes. Quatre plateaux en 3D, rien à installer.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Magnat : viens jouer !">
+<meta property="og:description" content="Achète des terrains, construis des hôtels, ruine tes potes. Quatre plateaux en 3D, rien à installer.">
+<meta property="og:image" content="@SITE@apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="@ICONE@">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Audiowide&family=Exo+2:ital,wght@1,900&family=Inter:wght@400;500;600;700;800&family=Luckiest+Guy&family=Oswald:wght@400;500;600;700&display=swap">
+<style>
+@STYLE@</style>
+</head>
+<body>
+
+<!-- ============ ACCUEIL : le couvercle de la boîte ============ -->
+<section id="home" class="screen on">
+  <div class="home-wrap">
+    <div class="lid">
+      <div class="lid-in">
+        <span class="lid-kicker">Le grand jeu de l'immobilier</span>
+        <h1 class="logo">MAGNAT</h1>
+        <div class="ed-sw"><button class="ed-ar" data-act="theme-prev" aria-label="Plateau précédent">‹</button><span class="lid-ed" aria-live="polite">Édition Le Mans × Arlon</span><button class="ed-ar" data-act="theme-next" aria-label="Plateau suivant">›</button></div>
+        <div class="ed-dots" role="group" aria-label="Choix du plateau"></div>
+        <div class="lid-art"></div>
+        <div class="lid-foot"><span><i class="flag fr"></i> Le Mans</span><span class="sep">×</span><span>Arlon <i class="flag be"></i></span></div>
+      </div>
+    </div>
+
+    <div class="home-card paper">
+      <div id="h-inv" class="inv" role="status" hidden></div>
+      <label class="lbl" for="h-name">Ton pseudo</label>
+      <input id="h-name" type="text" maxlength="16" autocomplete="nickname" placeholder="Ex. : Max">
+      <div class="lbl lbl-gap">Ton pion</div>
+      <div id="h-colors" class="swatches"></div>
+      <p id="h-tok" class="h-tok"></p>
+
+      <div id="h-invgo" class="h-block inv-go" hidden></div>
+      <div class="h-block">
+        <button class="btn big" data-act="create">Créer une partie en ligne</button>
+        <div class="or"><span>ou rejoindre tes potes avec leur code</span></div>
+        <div class="join">
+          <input id="h-code" type="text" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code de la partie">
+          <button class="btn green" data-act="join">Rejoindre</button>
+        </div>
+        <div class="or"><span>ou</span></div>
+        <button class="btn ghost" data-act="local">Partie sur cet écran (amis ou bots)</button>
+      </div>
+
+      <div id="h-resume" class="resume"></div>
+      <div id="h-busy" class="busy" hidden></div>
+      <div class="h-links"><button class="link" data-act="home-rules">Règles du jeu</button><button class="link" id="h-hall" data-act="hall" hidden>Palmarès</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SALLE D'ATTENTE ============ -->
+<section id="lobby" class="screen">
+  <div class="lobby-wrap paper">
+    <div class="l-head">
+      <h2 id="l-title">Salle d'attente</h2>
+      <button class="btn small ghost" data-act="leave">Quitter</button>
+    </div>
+    <p id="l-help" class="help"></p>
+    <div id="l-code" class="codebox" hidden></div>
+    <ul id="l-players" class="l-players"></ul>
+    <div id="l-themes" class="l-themes"></div>
+
+    <div id="l-hostbox">
+      <div class="l-add">
+        <button class="btn" data-act="addbot">+ Ajouter un bot</button>
+        <div id="l-addhuman" class="addh" hidden>
+          <input id="l-hname" type="text" maxlength="16" placeholder="Pseudo du joueur" aria-label="Pseudo du joueur à ajouter">
+          <button class="btn" data-act="addhuman">+ Joueur sur cet écran</button>
+        </div>
+      </div>
+      <div id="l-opts" class="opts">
+        <label>Argent de départ
+          <select id="o-cash">
+            <option value="1000">1 000 €</option>
+            <option value="1500">1 500 €</option>
+            <option value="2000">2 000 €</option>
+            <option value="2500">2 500 €</option>
+          </select>
+        </label>
+        <label>Durée de la partie
+          <select id="o-limit">
+            <option value="20">20 tours (partie courte)</option>
+            <option value="30">30 tours (conseillé)</option>
+            <option value="45">45 tours (partie longue)</option>
+            <option value="0">Jusqu'à la faillite (peut durer des heures)</option>
+          </select>
+        </label>
+        <label>Temps pour jouer un coup
+          <select id="o-timer">
+            <option value="0">Sans limite</option>
+            <option value="30">30 secondes</option>
+            <option value="60">1 minute</option>
+            <option value="90">1 minute 30</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="o-jackpot"> <span>Cagnotte : taxes et amendes vont au centre, à gagner sur « <span id="t-park">Arrêt au stand</span> »</span></label>
+        <label class="chk"><input type="checkbox" id="o-double"> <span>Salaire doublé quand on s'arrête pile sur « <span id="t-start">Départ</span> »</span></label>
+        <label class="chk"><input type="checkbox" id="o-trade"> <span>Échanges entre joueurs : à ton tour, propose un terrain contre un autre, avec ou sans argent. La partie est plus rapide et plus animée</span></label>
+      </div>
+      <button class="btn big green wide" data-act="start">Lancer la partie</button>
+      <p id="l-count" class="help center-t"></p>
+    </div>
+
+    <div id="l-wait" class="wait" hidden><span class="spinner"></span><span>En attente du lancement par l'hôte…</span></div>
+    <div id="l-opts-ro" class="ro"></div>
+  </div>
+</section>
+
+<!-- ============ PARTIE ============ -->
+<section id="game" class="screen">
+  <header class="topbar">
+    <div class="tb-brand"><span class="tb-logo">MAGNAT</span></div>
+    <div id="g-players" class="players" role="list" aria-label="Joueurs"></div>
+    <div class="tb-tools">
+      <button id="g-code" class="code-chip" data-act="copycode" title="Copier le code de la partie" hidden></button>
+      <span id="g-net" class="net" hidden></span>
+      <button id="g-logbtn" class="icon-btn" data-act="log" aria-expanded="false" aria-controls="g-logbox"></button>
+      <button id="g-full" class="icon-btn" data-act="fullscreen" hidden></button>
+      <button class="icon-btn tb-rules" data-act="rules" title="Règles du jeu" aria-label="Règles du jeu">?</button>
+      <button id="g-sound" class="icon-btn" data-act="volpop" aria-haspopup="dialog" aria-expanded="false" aria-controls="volpop"></button>
+      <button id="g-menu" class="icon-btn" data-act="menu" title="Menu" aria-label="Menu"></button>
+    </div>
+    <div id="garland" class="garland" aria-hidden="true"></div>
+  </header>
+
+  <div class="g-main">
+    <div class="g-boardcol">
+      <div class="board-wrap">
+        <div id="board">
+          <div class="center">
+            <div class="c-top">
+              <div class="c-art"></div>
+              <div class="c-logo"><b>MAGNAT</b><span>Édition Le Mans × Arlon</span></div>
+            </div>
+            <div class="c-mid">
+              <div id="decks" class="decks"></div>
+              <div id="tray" class="tray"></div>
+              <div id="pot" class="pot" hidden></div>
+            </div>
+            <div class="c-panel"><div id="panel" class="panel" aria-live="polite"></div></div>
+          </div>
+          <div id="pawns"></div>
+        </div>
+        <div id="banner" class="banner" aria-hidden="true"></div>
+        <div id="countdown" class="countdown" aria-hidden="true"></div>
+        <button id="ladder" class="ladder" type="button" data-act="ladder" aria-label="L'échelle de Tom Frank" title="L'échelle de Tom Frank" hidden></button>
+      </div>
+      <div id="dock"></div>
+    </div>
+
+    <aside class="g-side">
+      <div id="g-wallet" class="wallet paper" hidden></div>
+      <div id="g-logbox" class="tabbox" hidden>
+        <div class="tabs" role="tablist">
+          <button class="tab on" data-tab="log" role="tab">Journal</button>
+          <button class="tab" data-tab="chat" role="tab">Discussion</button>
+          <button class="tab-x" data-act="log" title="Masquer le journal" aria-label="Masquer le journal et la discussion">×</button>
+        </div>
+        <div id="g-log" class="tabp on"></div>
+        <div id="g-chat" class="tabp">
+          <div id="chat-list"></div>
+          <form id="chat-form" autocomplete="off">
+            <input id="chat-in" type="text" maxlength="200" placeholder="Écris à la table…" aria-label="Message">
+            <button class="btn small">Envoyer</button>
+          </form>
+        </div>
+      </div>
+      <div id="xtree" class="xtree" aria-hidden="true"></div>
+    </aside>
+  </div>
+</section>
+
+<div id="tod" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="vtools" class="vtools"></div>
+<div id="tip" class="tip" aria-hidden="true"></div>
+<canvas id="snow" class="snow" aria-hidden="true"></canvas>
+<div id="cardshow" class="cardshow"></div>
+<div id="modal" class="modal"></div>
+<div id="fx"></div>
+<div id="volpop" class="volpop" role="dialog" aria-label="Son et musique" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+
+<noscript><p class="noscript">Ce jeu a besoin de JavaScript pour fonctionner.</p></noscript>
+
+@SCRIPTS@
+</body>
+</html>

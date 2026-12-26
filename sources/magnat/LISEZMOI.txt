@@ -1,0 +1,52 @@
+MAGNAT v13 — Édition Le Mans × Arlon
+
+JOUER
+  En ligne : https://grigames-tech.github.io/jeux/magnat/
+  Ou ouvrir le fichier Magnat-LeMans-Arlon.html dans un navigateur : rien à installer, sur PC comme sur téléphone.
+  Pour jouer à plusieurs, tout le monde doit avoir la même version : une v13 et une v12 ne peuvent pas jouer ensemble.
+
+MODIFIER, RECONSTRUIRE, PUBLIER  (il faut Node et Python 3 ; le premier lancement télécharge Three.js, esbuild et acorn)
+  bash src/build.sh                                   fabrique Magnat-LeMans-Arlon.html, pour essayer
+  bash src/publier.sh                                 fabrique la version en ligne et la dépose dans le dossier du site (../../magnat/) ;
+                                                      elle est publiée quelques minutes après l'envoi sur GitHub (commit puis push sur main)
+  bash src/en-ligne.sh https://une-autre-adresse/     prépare magnat-en-ligne.zip pour un autre hébergement
+  Ne pas mettre de raccourci de fichier (lien symbolique) dans l'espace « jeux » : la publication du site peut échouer.
+
+OÙ TROUVER QUOI
+  src/page.html            la page : accueil, salon, table de jeu
+  src/style.css            toute la mise en page et les couleurs
+  src/jeu/donnees.js       le plateau : prix, loyers, cartes (communs aux quatre éditions)
+  src/jeu/plateaux.js      les quatre éditions : noms des cases, textes des cartes, bots, couleurs, ambiance
+  src/jeu/moteur.js        les règles (aucun affichage ici), le bonus d'ordre de jeu, les échanges
+  src/jeu/bots.js          les décisions des bots
+  src/jeu/reseau.js        le jeu en ligne : relais, coupures, relève de l'hôte
+  src/jeu/interface.js     tout ce qui se passe à l'écran
+  src/jeu/aides.js         aide à l'achat, fiche joueur, astuces, ordre de jeu
+  src/jeu/tom.js           les commentaires de Tom Frank
+  src/jeu/bilan.js         fin de partie : classement, course aux fortunes, palmarès
+  src/jeu/sons.js          sons et musiques, fabriqués par le jeu lui-même
+  src/jeu/qr.js            le QR code du salon
+  src/dessins/             dessins des cases et panoramas, un fichier par édition
+  src/vue3d/               la 3D : view3d.js (vue commune), th-*.js (décor et pions de chaque édition),
+                           podium.js (fin de partie), demarches.js (façon de marcher des pions)
+  src/lien/                image d'aperçu et icône du lien (apercu.html et icone.html sont leurs modèles)
+  src/typo.js              espaces insécables dans les textes
+  src/assembler.py         réunit le tout en un seul fichier
+
+À SAVOIR AVANT DE MODIFIER
+  Tout est original : pas de personnage, de vaisseau, de logo, de musique ni de scène d'une œuvre connue.
+  Seul logo présent : celui de la chaîne Zougrily Movies, sur l'édition Cinéma.
+  Si le contenu des messages entre joueurs change, augmenter PROTO dans src/jeu/interface.js : deux versions différentes refusent alors de jouer ensemble.
+  Les textes restent neutres (aucun genre supposé pour les joueurs).
+  Édition Cinéma : rouge néon, presque noir et orange ; ni jaune ni or.
+  Pas de « lookbehind » dans les expressions régulières : les iPhone un peu anciens ne les lisent pas.
+
+TESTS  (d'abord bash src/build.sh, puis node tests/t9.js, etc. ; ils demandent Playwright)
+  t5, t9       règles, sur chaque plateau             t16  bonus d'ordre de jeu
+  t3, t11      parties entières en 3D                 t19  légèreté de la 3D
+  t4, t10      partie en ligne à deux pages           t20  échanges entre joueurs
+  t17, t18     lien et coupures de réseau             t21  fin de partie et lumière qui évolue
+  t22          aides et confort                       t23  tout tient à l'écran (2d ou 3d)
+  t24          caméra                                 t25  aucun texte coupé
+  t26          Tom Frank                              t27, t28  clics au hasard, seul puis en ligne
+  t17, t18 et t28 ont besoin d'un relais local : npm i aedes ws dans un dossier, puis RELAIS=<ce dossier> node tests/t17.js

@@ -1,0 +1,6 @@
+// sons : chaque bruitage et 24 s de musique, sur chaque plateau, rendus hors ligne. On vérifie : pas de silence, pas de saturation, niveaux proches.
+require('./t.js')({w:500,h:360,gfx:'2d'},async p=>{const T=Date.now();const r=await p.evaluate(async()=>{
+const meas=b=>{let pk=0,s=0,n=0,bad=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++){const v=d[i];if(v!==v)bad++;const a=Math.abs(v);if(a>pk)pk=a;s+=v*v;n++}}return {pk:+pk.toFixed(3),rms:+(20*Math.log10(Math.sqrt(s/n)||1e-9)).toFixed(1),bad}};
+const names=M.sfx._names.filter(n=>!n.includes(':')&&n!=='tic'),out={};for(const id of M.THEME_IDS){M.applyTheme(id,true);const o=out[id]={m:meas(await M.sfx._render('music',24)),fx:{}};for(const n of names){try{o.fx[n]=meas(await M.sfx._render(n,3))}catch(e){o.fx[n]={err:e.message}}}}return {names,out}});
+let bad=0;for(const id in r.out){const o=r.out[id];console.log(id.padEnd(6),'musique : crête',o.m.pk,'niveau',o.m.rms,'dB');for(const n of r.names){const q=o.fx[n],b=r.out.lma.fx[n];if(q.err||q.bad||q.pk<0.004||q.pk>0.98||Math.abs(q.rms-b.rms)>9){bad++;console.log('   à voir',id,n,JSON.stringify(q),'référence',JSON.stringify(b))}}}
+console.log(r.names.length+' bruitages × 4 plateaux, '+(bad||'aucun')+' à revoir',((Date.now()-T)/1000).toFixed(1)+' s')});

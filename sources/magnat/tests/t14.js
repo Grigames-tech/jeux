@@ -1,0 +1,8 @@
+// joueur impatient : flèches de l'accueil martelées, Noël allumé et éteint, 3D et classique en alternance ; la scène finale est la bonne, la mémoire ne gonfle pas
+require('./t.js')({w:480,h:320,theme:'lma',xmas:false},async p=>{const T=Date.now();await p.waitForFunction(()=>M.V3.on,null,{timeout:40000});await p.evaluate(()=>{M.V3.skip=12});
+const st=()=>p.evaluate(()=>{const d=M.V3._dbg();return {t:M.THEME.id,s:d.sceneId,g:d.mem.geometries,x:d.mem.textures}}),calm=()=>p.waitForFunction(()=>{const d=M.V3._dbg();return d.sceneId===M.THEME.id&&!M.V3.loading},null,{timeout:20000}).then(()=>1,()=>0);
+const next=()=>p.evaluate(()=>document.querySelector('[data-act=theme-next]').click()),prev=()=>p.evaluate(()=>document.querySelector('[data-act=theme-prev]').click());
+for(let i=0;i<4;i++){await next();await calm();await p.waitForTimeout(250)}const a=await st();console.log('après un tour complet',JSON.stringify(a));
+for(let i=0;i<11;i++){await next();await p.waitForTimeout(i%3*60)}for(let i=0;i<6;i++)await prev();console.log('martelé : scène prête',await calm(),JSON.stringify(await st()));
+await p.evaluate(()=>{const i=document.createElement('input');i.type='checkbox';i.dataset.xmas='';i.id='zx';document.body.append(i)});for(let i=0;i<4;i++){await p.evaluate(()=>document.querySelector('#zx').click());await next();await p.waitForTimeout(150)}console.log('Noël alterné',await calm(),JSON.stringify(await st()));
+for(let i=0;i<8;i++){await next();await calm();await p.waitForTimeout(120)}while((await st()).t!=='lma'){await next();await calm()}await p.waitForTimeout(500);const b=await st();console.log('retour',JSON.stringify(b),'→ mémoire',b.g<=a.g*1.1+8&&b.x<=a.x*1.1+6?'stable':'EN HAUSSE');console.log(((Date.now()-T)/1000).toFixed(1)+' s')});
