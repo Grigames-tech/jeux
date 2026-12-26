@@ -1225,7 +1225,7 @@
     if (!el) return;
     if (App.mode === 'local' || !App.mode) { el.hidden = true; if (code) code.hidden = true; return; }
     el.hidden = false;
-    if (code) { code.hidden = false; code.textContent = App.code; }
+    if (code) { code.hidden = false; code.textContent = SALLE ? 'Inviter' : App.code; }
     let cls = 'ok', txt = 'En ligne';
     if (!App.link || !App.link.ok || App.hold) { cls = 'warn'; txt = 'Reconnexion…'; }
     else if (App.mode === 'client' && silence() > DELAY.lost) { cls = 'bad'; txt = 'Hôte absent'; }
@@ -1665,7 +1665,7 @@
       <label class="m-chk"><input type="checkbox" data-opt="tom"${App.tomOff ? '' : ' checked'}> Tom Frank commente la partie</label>
       <label class="m-chk"><input type="checkbox" data-xmas${App.xmas ? ' checked' : ''}> Décor de Noël : neige, guirlande et sapin</label>
       ${seatsHTML()}
-      ${App.mode !== 'local' && App.code ? `${SITE ? '<button class="btn ghost" data-act="qr">Montrer le QR code</button>' : ''}<button class="btn ghost" data-act="${SITE ? 'copyinvite' : 'copycode'}">${SITE ? canShare ? 'Envoyer le lien d\'invitation' : 'Copier le lien d\'invitation' : 'Copier le code ' + esc(App.code)}</button>` : ''}
+      ${App.mode !== 'local' && App.code ? `${SITE && !SALLE ? '<button class="btn ghost" data-act="qr">Montrer le QR code</button>' : ''}<button class="btn ghost" data-act="${SITE ? 'copyinvite' : 'copycode'}">${SALLE ? 'Inviter tes potes' : SITE ? canShare ? 'Envoyer le lien d\'invitation' : 'Copier le lien d\'invitation' : 'Copier le code ' + esc(App.code)}</button>` : ''}
       <button class="btn danger" data-act="leave">Quitter la partie</button></div>
       <p class="help">${App.mode === 'host' ? (others().length ? 'Si tu quittes, un autre joueur fait tourner la partie et un bot joue ton pion. Tu pourras revenir.' : 'Si tu quittes, la partie est mise en pause. Tu pourras la reprendre depuis l\'accueil.') : App.mode === 'client' ? 'Tu pourras revenir avec le même code depuis l\'accueil.' : 'La partie est sauvegardée sur cet appareil.'}</p>`;
   }
@@ -2259,23 +2259,36 @@
 
   /* ================= réseau : hôte ================= */
   /* ----- le jeu par lien : sur le web, l'adresse porte le code de la partie (…/#K7XQM1), il suffit de l'envoyer ----- */
-  const WEB = /^https?:$/.test(location.protocol);
-  const SITE = WEB ? location.origin + location.pathname : '@SITE@'; // vide dans un fichier tant que le jeu n'a pas d'adresse
+  // Dans Le Grand Duel, le jeu s'ouvre à l'intérieur de la salle commune : elle sait qui est là, elle porte l'invitation, et c'est par elle
+  // que le code de la partie passe d'un pote à l'autre. Tout seul, à sa propre adresse, le jeu garde son lien à lui.
+  const SALLE = (() => { try { return window.parent !== window && parent.SALLE || null; } catch (e) { return null; } })();
+  const TOP = SALLE ? parent.document : document;
+  const WEB = !SALLE && /^https?:$/.test(location.protocol);
+  const SITE = SALLE ? SALLE.lien() : WEB ? location.origin + location.pathname : '@SITE@'; // vide dans un fichier tant que le jeu n'a pas d'adresse
   const canShare = !!SITE && !!navigator.share && window.matchMedia('(pointer: coarse)').matches; // téléphone : le menu de partage
   const tag = (code, theme) => code + (theme && theme !== 'lma' ? '-' + theme : ''); // K7XQM1-wtf : le code, puis le plateau
   const inviteURL = () => SITE + '#' + tag(App.code, M.THEME.id);
   function readHash() {
+    if (SALLE) { // un pote du salon tient une partie : c'est l'invitation
+      for (const g of SALLE.gens()) {
+        const [code, theme] = String(g.quoi || '').split('-'), pc = !g.moi && g.lieu === 'magnat' ? M.Net.parseCode(code) : null;
+        if (pc && pc.code !== App.sansInvite) return { code: pc.code, theme: M.THEMES[theme] ? theme : null, qui: String(g.nom || '').trim().slice(0, 16) || 'Un pote' };
+      }
+      return null;
+    }
     if (!WEB) return null;
     const [code, theme] = (location.hash || '').slice(1).split('-'), pc = M.Net.parseCode(code);
     return pc && { code: pc.code, theme: M.THEMES[theme] ? theme : null };
   }
   const homeThemeId = () => (readHash() || {}).theme || LS.get('magnat-theme', 'lma');
   function setHash(t) {
+    if (SALLE) { SALLE.lieu('magnat', t && App.mode && App.mode !== 'local' ? t : ''); return; } // le code de ma partie, pour ceux du salon
     if (!WEB) return;
     try { history.replaceState(null, '', location.pathname + location.search + (t ? '#' + t : '')); } catch (e) { /* tant pis */ }
   }
   const syncHash = () => setHash(App.code && tag(App.code, M.THEME.id));
   function invite() {
+    if (SALLE) { SALLE.inviter(); return; }
     const text = `Viens jouer à Magnat, édition ${M.THEME.title} !`;
     if (!SITE) copy(`${text} Ouvre le jeu, clique sur « Rejoindre » et tape le code ${App.code}`, 'Invitation copiée !');
     else if (canShare) navigator.share({ title: 'Magnat', text, url: inviteURL() }).catch(e => { if (!e || e.name !== 'AbortError') copy(inviteURL(), 'Lien copié !'); });
@@ -2330,7 +2343,8 @@
     $('#h-inv').hidden = $('#h-invgo').hidden = !pc;
     if (!pc) return;
     $('#h-code').value = pc.code;
-    $('#h-inv').innerHTML = `<span>${mine || back ? 'Ta partie t\'attend' : 'On t\'attend dans la partie'}</span><b>${esc(pc.code)}</b>`;
+    $('#h-inv').innerHTML = pc.qui ? `<span>${mine || back ? 'Ta partie continue avec' : 'On t\'attend dans la partie de'}</span><b class="nom">${esc(pc.qui)}</b>`
+      : `<span>${mine || back ? 'Ta partie t\'attend' : 'On t\'attend dans la partie'}</span><b>${esc(pc.code)}</b>`;
     $('#h-invgo').innerHTML = `<button class="btn big green" data-act="invite-go">${mine ? 'Reprendre ma partie' : back ? 'Revenir dans la partie' : 'Rejoindre la partie'}</button>` +
       '<button class="link" data-act="invite-no">Plutôt créer une partie ou jouer contre des bots</button>';
   }
@@ -2552,7 +2566,7 @@
     setBusy('Connexion au relais en ligne…');
     const cid = 'h' + rid(10), hid = newHid(cid), part = M.Net.codePart();
     let conn;
-    try { conn = await M.Net.connectAny(cid, bi => hostWill(hid, part + (bi + 1))); }
+    try { conn = await M.Net.connectAny(cid, bi => hostWill(hid, part + (bi + 1)), SALLE && SALLE.code ? +SALLE.code[5] - 1 : 0); } // d'abord le relais du salon : tout le monde y est déjà
     catch (e) { setBusy(null); toast('Aucun relais joignable. Vérifie ta connexion internet.', 'err'); return; }
     reset();
     Object.assign(App, { mode: 'host', cid, hid, term: 1, sec: rid(20), link: conn.m, bi: conn.bi, code: part + (conn.bi + 1) });
@@ -2789,12 +2803,12 @@
   // Le titre de l'onglet clignote tant qu'on n'est pas revenu dessus.
   let ringT = null, title0 = '';
   function ringTitle(on) {
-    if (!on) { if (ringT) { M.tick.clear(ringT); ringT = null; document.title = title0; } return; }
+    if (!on) { if (ringT) { M.tick.clear(ringT); ringT = null; TOP.title = title0; } return; }
     if (ringT) return;
-    title0 = document.title;
+    title0 = TOP.title;
     let k = 0;
-    ringT = M.tick.every(900, () => { document.title = ++k % 2 ? '🔔 À toi de jouer !' : title0; });
-    document.title = '🔔 À toi de jouer !';
+    ringT = M.tick.every(900, () => { TOP.title = ++k % 2 ? '🔔 À toi de jouer !' : title0; });
+    TOP.title = '🔔 À toi de jouer !';
   }
   // « Réveiller » un joueur qui tarde : une sonnerie chez lui, pas plus d'une fois toutes les dix secondes.
   function wakePlayer(pid) {
@@ -2875,10 +2889,11 @@
   }
 
   /* ================= plein écran ================= */
-  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-  const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const fsEl = () => TOP.fullscreenElement || TOP.webkitFullscreenElement || null;
+  const fsOK = () => !!(TOP.fullscreenEnabled || TOP.webkitFullscreenEnabled);
   function toggleFull() {
     const d = document.documentElement, refused = () => toast('Le navigateur a refusé le plein écran.', 'err');
+    if (SALLE) { SALLE.plein(!fsEl()).catch(refused); return; }
     try {
       if (fsEl()) {
         const x = document.exitFullscreen || document.webkitExitFullscreen, r = x && x.call(document);
@@ -2958,11 +2973,12 @@
     renderThemes(host);
     const codeBox = $('#l-code');
     codeBox.hidden = local;
-    if (!local) codeBox.innerHTML = `${SITE ? `<button class="qr-mini" data-act="qr" title="Agrandir le QR code" aria-label="Agrandir le QR code">${M.QR.svg(inviteURL())}</button>` : ''}<span>Code de la partie</span><b>${esc(App.code)}</b><div class="row">${SITE ? `<button class="btn small" data-act="copyinvite">${canShare ? 'Envoyer le lien' : 'Copier le lien d\'invitation'}</button><button class="btn small ghost" data-act="copycode">Copier le code</button><button class="btn small ghost qr-b" data-act="qr">QR code</button>`
+    if (SALLE) codeBox.innerHTML = '<span>Ceux du salon te rejoignent d\'un clic. Les autres ont besoin du lien.</span><div class="row"><button class="btn small" data-act="copyinvite">Inviter tes potes</button></div>';
+    else if (!local) codeBox.innerHTML = `${SITE ? `<button class="qr-mini" data-act="qr" title="Agrandir le QR code" aria-label="Agrandir le QR code">${M.QR.svg(inviteURL())}</button>` : ''}<span>Code de la partie</span><b>${esc(App.code)}</b><div class="row">${SITE ? `<button class="btn small" data-act="copyinvite">${canShare ? 'Envoyer le lien' : 'Copier le lien d\'invitation'}</button><button class="btn small ghost" data-act="copycode">Copier le code</button><button class="btn small ghost qr-b" data-act="qr">QR code</button>`
       : '<button class="btn small" data-act="copycode">Copier le code</button><button class="btn small ghost" data-act="copyinvite">Copier une invitation</button>'}</div>`;
     $('#l-title').textContent = local ? 'Partie sur cet écran' : "Salle d'attente";
     $('#l-help').textContent = local ? 'Ajoute les joueurs assis devant cet écran et, si tu veux, des bots. 2 à 6 joueurs.'
-      : host ? (SITE ? 'Envoie le lien à tes potes : ils cliquent, tapent leur pseudo, et ils sont là. Tu peux compléter la table avec des bots.' : 'Envoie ce code à tes potes : ils ouvrent le jeu, tapent leur pseudo, puis le code dans « Rejoindre ». Tu peux compléter la table avec des bots.')
+      : host ? (SALLE ? 'Tes potes passent la porte de Magnat, et ils sont là. Tu peux compléter la table avec des bots.' : SITE ? 'Envoie le lien à tes potes : ils cliquent, tapent leur pseudo, et ils sont là. Tu peux compléter la table avec des bots.' : 'Envoie ce code à tes potes : ils ouvrent le jeu, tapent leur pseudo, puis le code dans « Rejoindre ». Tu peux compléter la table avec des bots.')
         : App.takeIn != null ? `L'hôte ne répond plus. ${App.takeIn ? `Dans ${App.takeIn} s, tu prends sa suite` : 'Un autre joueur prend sa suite'}…`
           : App.myPid ? "Tu es bien dans la salle. La partie démarre quand l'hôte la lance." : "On demande une place à l'hôte…";
     const rows = s.players.map(p => {
@@ -3236,7 +3252,7 @@
       case 'color': App.color = d.c; LS.set('magnat-color', d.c); renderColors(); return;
       case 'create': hostCreate(); return;
       case 'invite-go': inviteGo(); return;
-      case 'invite-no': setHash(null); applyTheme(homeThemeId()); refreshResume(); return;
+      case 'invite-no': if (SALLE && App.invite) App.sansInvite = App.invite.code; setHash(null); applyTheme(homeThemeId()); refreshResume(); return;
       case 'join': clientJoin($('#h-code').value); return;
       case 'rejoin': $('#h-code').value = d.code; clientJoin(d.code); return;
       case 'local': {
@@ -3442,6 +3458,11 @@
       if (m) { e.preventDefault(); e.target.value = m[1].toUpperCase(); }
     });
     if (WEB) window.addEventListener('hashchange', onHash);
+    if (SALLE) SALLE.surGens(() => { // un pote ouvre ou quitte une partie : l'accueil suit
+      if (App.mode || !$('#home').classList.contains('on')) return;
+      const i = readHash(), k = JSON.stringify(i); if (k === App.salleK) return;
+      App.salleK = k; if (i && i.theme) applyTheme(i.theme); refreshResume();
+    });
     $('#h-code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); });
     $('#l-hname').addEventListener('keydown', e => { if (e.key === 'Enter') addHuman(); });
     $$('#l-opts select, #l-opts input').forEach(i => i.addEventListener('change', () => { if (App.mode !== 'client') readOpts(); }));
@@ -3450,6 +3471,7 @@
     // Le plateau change de taille sans que la fenêtre bouge (barre des joueurs sur une ou deux lignes, plein écran…) :
     // pions et échelle suivent.
     if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(App.roT); App.roT = setTimeout(() => { sizeBoard(); placeAll(); placeLadder(); }, 40); }).observe($('#board'));
+    if (SALLE) window.GD_plein = syncFull;
     document.addEventListener('fullscreenchange', syncFull);
     document.addEventListener('webkitfullscreenchange', syncFull);
     document.addEventListener('visibilitychange', () => { if (document.hidden) return; ringTitle(false); if (App.view && !App.busy) renderAll(); wakeUp(); });
@@ -3489,6 +3511,11 @@
     $('.lid-art').innerHTML = art('lid');
     placePanel();
     if (narrow.addEventListener) narrow.addEventListener('change', placePanel); else narrow.addListener(placePanel);
+    if (SALLE) { // le pseudo de la loge, sauf si on en a choisi un autre ici
+      const v = String(SALLE.moi().nom || '').trim().slice(0, 16), a = LS.get('magnat-name', '');
+      if (v && (!a || a === LS.get('magnat-loge', ''))) { LS.set('magnat-name', v); LS.set('magnat-loge', v); }
+      document.body.classList.add('salle'); $('[data-act="create"]').textContent = 'Jouer entre potes';
+    }
     $('#h-name').value = LS.get('magnat-name', '');
     App.color = LS.get('magnat-color', M.COLORS[0].c);
     if (!M.COLORS.some(c => c.c === App.color)) App.color = M.COLORS[0].c;
@@ -3514,6 +3541,7 @@
     M.tick.every(500, clockTick);
     M.tick.every(2000, () => {
       keepAwake();
+      if (SALLE) setHash(App.code && !(App.view && App.view.phase === 'over') ? tag(App.code, M.THEME.id) : null); // partie finie : on n'y invite plus
       if (!App.mode || App.mode === 'local') return;
       updateNet();
       const v = App.view;

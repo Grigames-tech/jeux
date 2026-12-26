@@ -1,0 +1,10 @@
+// le pote qui arrive par le lien d'un jeu sans avoir de pseudo, puis qui recharge : node lien.js <jeu>
+const { ouvre, attends, clic, dit, jusque } = require('./jeu.js'), V = require('path').join(__dirname, 'photos/'), jeu = process.argv[2] || 'noir';
+(async () => {
+  const J = await ouvre(1, { jeu, taille: [390, 760], dpr: 1.5, tout3d: true }), A = J[0]; await A.pret(); await attends(1200); console.log('salon', J.code, '| lien', await A.p.evaluate(() => SALLE.lien()), '|', await A.p.evaluate(() => location.hash));
+  const K = await ouvre(1, { code: J.code, jeu, taille: [390, 760], dpr: 1.5, vierge: [0] }), B = K[0]; await B.pret(); await attends(900); console.log('arrivé sur', await B.p.evaluate(() => location.hash), await B.p.evaluate(() => SALLE.gens().map(g => g.nom + '@' + g.lieu).join())); await B.photo(V + 'r1-arrive.png'); console.log('lit :', await dit(B, 420));
+  console.log('sans pseudo :', await clic(B, 'va')); await attends(500); console.log(await B.js(() => document.getElementById('toast')?.textContent + ' | focus ' + document.activeElement?.id)); await B.photo(V + 'r1-vide.png');
+  await B.js(() => { const e = document.getElementById('nom'); e.value = 'Zoé 🎈'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }); await attends(200); console.log('rejoint :', await clic(B, 'va')); await B.p.waitForFunction(j => document.querySelector('#scene iframe')?.src.includes('/' + j + '/'), jeu, { timeout: 9000 }); await attends(2500); await B.photo(V + 'r1-dedans.png'); await A.photo(V + 'r1-hote.png');
+  console.log('A voit', await A.salle(), '| B voit', await B.salle()); await B.p.reload(); await B.p.waitForFunction(() => window.SALLE?.etat === 'ok', null, { timeout: 20000 }); await attends(3500); console.log('après rechargement :', await B.p.evaluate(() => location.hash + ' ' + document.querySelector('#scene iframe')?.src), '| A voit', await A.salle()); await B.photo(V + 'r1-recharge.png');
+  console.log(J.dt(), J.erreurs(), '\n', K.erreurs()); await J.b.close(); await K.b.close(); process.exit();
+})().catch(e => { console.error(e); process.exit(1); });

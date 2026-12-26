@@ -1,0 +1,1 @@
+const { chromium } = require('playwright'), fs = require('fs'), H = __dirname + '/'; (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 512, height: 512 } }); await p.setContent(`<body style="margin:0">${fs.readFileSync(H + 'icone.svg', 'utf8')}</body>`); await p.screenshot({ path: H + '../../commun/icone.png' }); await b.close(); })();

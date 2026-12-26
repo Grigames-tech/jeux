@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="../commun/canal.js?v=6f3c5292"></script><script src="../commun/passerelle.js?v=27f02162" data-jeu="cassette"></script>
+<title>Cassette-toi !</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#231a2e">
+<link rel="stylesheet" href="../commun/polices/polices.css?v=82e78bf6">
+<link rel="stylesheet" href="css/style.css?v=efdb63ef">
+</head>
+<body data-ecran="charge">
+
+<div id="charge">
+  <h1>Cassette-toi !</h1>
+  <div class="k7" aria-hidden="true"><i></i><i></i></div>
+  <p id="charge-texte" role="status">On rembobine la cassette…</p>
+  <button type="button" class="btn" id="charge-encore" hidden>Réessayer</button>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="bac" aria-hidden="true"></div>
+
+<main>
+  <!-- Lobby : le vidéoclub -->
+  <section id="lobby" data-pour="lobby" aria-labelledby="l-titre" hidden>
+    <h1 id="l-titre" class="hors">Cassette-toi ! Le lobby</h1>
+    <div id="etiquettes"><button type="button" class="etiq plus" id="e-ajout"><b>Ajouter</b><small>pote ou bot</small></button></div>
+    <div id="comptoir">
+      <p id="l-dit"><span id="l-info" role="status"></span><button type="button" class="lien" id="l-regarder" hidden>Regarder</button></p>
+      <button type="button" class="tranche" id="l-video" style="--k:#13a592"><b>Vidéothèque</b><span id="l-video-n"></span></button>
+      <div id="l-reglages"><fieldset><legend>Manches</legend><div class="manches" id="l-manches"></div></fieldset>
+        <label id="l-juge" hidden><input type="checkbox"><span>Juge</span></label></div>
+      <p id="l-regles" hidden></p>
+      <button type="button" class="btn" id="l-lancer"><b>Lancer la partie</b><span></span></button>
+    </div>
+  </section>
+
+  <!-- Carte de membre : moi, un joueur de cet écran ou un bot -->
+  <section id="fiche" class="feuille" data-pour="fiche" aria-labelledby="p-titre" hidden>
+    <button type="button" class="fermer retour" aria-label="Fermer"></button>
+    <h2 id="p-titre">Ta carte de membre</h2>
+    <label for="nom">Nom</label><input id="nom" type="text" maxlength="14" autocomplete="off" spellcheck="false">
+    <div id="tetes" role="radiogroup" aria-label="Tête"></div>
+    <div class="actions"><button type="button" class="btn" id="p-ok">C’est bon</button><button type="button" class="lien" id="p-oter">Retirer de la partie</button></div>
+  </section>
+
+  <!-- Une place libre -->
+  <section id="ajout" class="feuille" data-pour="ajout" aria-labelledby="a-titre" hidden>
+    <button type="button" class="fermer retour" aria-label="Fermer"></button>
+    <h2 id="a-titre">Qui vient jouer ?</h2>
+    <claude-share hidden><button type="button" class="tranche" style="--k:#ffd23f"><b>Un pote en ligne</b><span>chacun chez soi</span></button></claude-share>
+    <p class="aide" id="a-ligne"></p>
+    <button type="button" class="tranche" id="a-local" style="--k:#ff8a1f"><b>Un joueur ici</b><span>sur le même écran</span></button>
+    <button type="button" class="tranche" id="a-bot" style="--k:#e8442e"><b>Un bot</b><span>il joue tout seul</span></button>
+  </section>
+
+  <!-- Vidéothèque -->
+  <section id="videotheque" class="feuille large" data-pour="videotheque" aria-labelledby="v-titre" hidden>
+    <button type="button" class="fermer retour" aria-label="Fermer"></button>
+    <h2 id="v-titre">Vidéothèque</h2>
+    <div class="onglets" role="tablist" aria-label="Contenu"><button type="button" role="tab" id="v-onglet-memes" aria-selected="true" aria-controls="v-memes">Memes</button><button type="button" role="tab" id="v-onglet-sit" aria-selected="false" aria-controls="v-sit">Situations</button></div>
+    <div id="v-memes" role="tabpanel" aria-labelledby="v-onglet-memes">
+      <label id="v-depot" for="v-fichier"><input id="v-fichier" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif,.mp4,.webm,.mov" multiple><b>Ajouter des vidéos ou des images</b><span>Une minute et 32 Mo maximum par vidéo. Le jeu passe les 12 premières secondes.</span></label>
+      <p id="v-etat" class="etat" role="status"></p>
+      <p id="v-session" class="aide" hidden></p>
+      <ul id="v-liste" class="videos"></ul>
+      <p id="v-vide" class="aide">Aucun meme à toi pour l’instant : le jeu tourne avec les 16 memes de démo.</p>
+      <div id="v-demos-bloc">
+        <label class="bascule"><input type="checkbox" id="v-demo" checked><span><b>Garder les memes de démo</b> Décoche quand tu as au moins 8 memes à toi.</span></label>
+        <div id="v-demos"></div>
+      </div>
+    </div>
+    <div id="v-sit" role="tabpanel" aria-labelledby="v-onglet-sit" hidden>
+      <form id="v-form"><label for="v-nouvelle">Nouvelle situation</label><textarea id="v-nouvelle" rows="2" maxlength="160" placeholder="Quand {joueur} raconte la même histoire pour la dixième fois."></textarea><button type="submit" class="btn petit">Ajouter</button></form>
+      <p class="aide">Écris {joueur} pour y glisser le nom de quelqu’un à la table.</p>
+      <ul id="v-sit-liste" class="situations"></ul>
+      <p id="v-sit-vide" class="aide">Aucune situation à toi pour l’instant.</p>
+      <label class="bascule"><input type="checkbox" id="v-base" checked><span><b>Garder les situations de base</b> Décoche quand tu en as au moins 5 à toi.</span></label>
+    </div>
+  </section>
+
+  <!-- Partie -->
+  <div data-pour="jeu" hidden>
+    <div id="noms" aria-hidden="true"></div>
+    <header id="bandeau" hidden><div><span id="b-manche"></span><span id="b-consigne" role="status"></span><span id="b-temps" hidden></span></div><p id="b-texte"></p></header>
+    <div id="cartes" role="radiogroup" aria-label="Ta main"></div>
+    <button type="button" class="btn" id="envoyer" hidden>Envoyer</button>
+    <button type="button" class="btn sombre" id="passer" hidden>Passer</button>
+    <div id="votes" hidden></div>
+    <aside id="resultats" class="feuille" aria-labelledby="r-titre" hidden>
+      <h2 id="r-titre">Qui a mis quoi</h2>
+      <blockquote id="r-juge" hidden><b>Le juge</b><p id="r-juge-texte"></p></blockquote>
+      <ol id="r-liste"></ol>
+      <div class="actions"><button type="button" class="btn" id="r-suite">Manche suivante</button><p id="r-attente" class="aide">L’hôte lance la suite.</p></div>
+    </aside>
+    <aside id="fin" class="feuille" aria-labelledby="f-titre" hidden>
+      <h2 id="f-titre"></h2><ol id="f-liste"></ol><div id="f-prix"></div>
+      <div class="actions"><button type="button" class="btn" id="f-encore">On remet ça</button><button type="button" class="lien" id="f-lobby">Retour au lobby</button></div>
+    </aside>
+    <div id="cache" role="dialog" aria-labelledby="k-passe" hidden><img id="k-tete" alt="" width="160" height="160"><p id="k-passe">Passe l’écran à <strong id="k-nom"></strong></p><p id="k-texte"></p><button type="button" class="btn" id="k-ok"></button></div>
+  </div>
+
+  <!-- À lancer sur les autres, au lobby comme pendant les vidéos -->
+  <div id="outils" role="radiogroup" aria-label="À lancer" hidden>
+    <button type="button" role="radio" aria-checked="true" data-outil="tomate" aria-label="Tomate"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="15" fill="#e3241b"/><path d="M16 21c2-4 5-5 8-5" fill="none" stroke="#ff8a70" stroke-width="3" stroke-linecap="round"/><path d="M24 15l-7-3 5-1 1-5 3 5 6 0-6 4z" fill="#2f8f3a"/></svg></button>
+    <button type="button" role="radio" aria-checked="false" data-outil="popcorn" aria-label="Pop-corn"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff3cf"><circle cx="17" cy="20" r="9"/><circle cx="30" cy="17" r="10"/><circle cx="33" cy="30" r="9"/><circle cx="18" cy="32" r="9"/></g><path d="M20 24c3-3 7-3 9 1s-3 8-6 6-5-5-3-7z" fill="#f2b632"/></svg></button>
+    <button type="button" role="radio" aria-checked="false" data-outil="rose" aria-label="Rose"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24v20M24 37c5 0 8-2 9-6-5 0-8 2-9 6z" fill="#2f8f3a" stroke="#2f8f3a" stroke-width="3"/><circle cx="24" cy="16" r="12" fill="#e8264a"/><path d="M24 9c5 1 6 7 1 9s-9-2-6-6M17 20c4 5 11 5 14-1" fill="none" stroke="#ff93a6" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+</main>
+
+<div id="coin">
+  <span data-pour="lobby"><claude-share hidden><button type="button" class="rond inviter" aria-label="Partager le jeu"></button></claude-share></span>
+  <button type="button" class="rond" id="b-son" aria-label="Régler le son" title="Son (M pour couper)" aria-expanded="false" aria-controls="volume"></button>
+  <button type="button" class="rond" id="b-plein" aria-label="Passer en plein écran" hidden></button>
+  <button type="button" class="rond" id="b-quitter" data-pour="jeu" aria-label="Quitter la partie" hidden></button>
+</div>
+<div id="volume" role="group" aria-label="Son" hidden>
+  <div class="fader" data-son="jeu"><button type="button" class="mini"></button><label for="s-jeu">Volume</label><output for="s-jeu"></output><input type="range" id="s-jeu" min="0" max="100" step="5"></div>
+  <div class="fader" data-son="musique"><button type="button" class="mini"></button><label for="s-musique">Musique</label><output for="s-musique"></output><input type="range" id="s-musique" min="0" max="100" step="5"></div>
+</div>
+<div id="quitter" role="dialog" aria-label="Quitter la partie" hidden><p>Quitter la partie ?</p><button type="button" class="btn petit" id="q-oui">Quitter</button><button type="button" class="lien" id="q-non">Rester</button></div>
+<p id="alerte" role="alert" hidden></p>
+<p id="annonce" class="hors" aria-live="polite"></p>
+
+<script src="js/charge.js?v=7c0b5b96"></script>
+</body>
+</html>

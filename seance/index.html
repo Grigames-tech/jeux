@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="../commun/canal.js?v=6f3c5292"></script><script src="../commun/passerelle.js?v=27f02162" data-jeu="seance"></script>
+<title>La dernière séance</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="../commun/polices/polices.css?v=82e78bf6">
+<link rel="stylesheet" href="style.css?v=1d193875">
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="noms" aria-hidden="true"></div>
+
+<section id="charge"><canvas id="amorce" width="640" height="360"></canvas><div><h1>La dernière séance</h1><p id="chargeTxt">On ouvre le cinéma…</p><i id="chargeBar"><b></b></i></div></section>
+
+<section id="hall" hidden>
+  <header><h1>La dernière séance</h1><nav><button class="ico" data-a="roue" aria-label="Gestes et messages"></button><button class="ico" data-a="son" aria-label="Son"></button><button class="ico" data-a="reglages" aria-label="Réglages"></button><button class="ico" data-a="plein" aria-label="Plein écran"></button><claude-share hidden><button class="or">Inviter<span class="lg"> un ami</span></button></claude-share></nav></header>
+  <div id="bande" hidden><p></p><button class="or">Rejoindre</button></div>
+  <button id="moi" class="deco"><canvas width="112" height="112"></canvas><span><b></b><small>Changer de tête</small></span></button>
+  <div id="gestes" class="deco" role="group" aria-label="Gestes"></div>
+  <div id="bas">
+    <div id="films" role="radiogroup" aria-label="Quel film ?"></div>
+    <div id="partie" class="deco"><div class="seg" id="dif" role="radiogroup" aria-label="Difficulté"></div><label class="bascule"><input type="checkbox" id="peur"><i></i><span>Frayeurs</span></label><p id="presents" aria-live="polite"></p><button id="pret"><span>Je suis prêt</span></button></div>
+  </div>
+  <div id="compte" hidden aria-live="assertive"></div>
+</section>
+
+<section id="vestiaire" hidden><div class="deco"><h2>Qui es-tu ce soir ?</h2><label id="nomL"><span>Ton nom</span><input id="nom" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><h3>Ta tête</h3><div id="tetes" role="radiogroup" aria-label="Ta tête"></div><h3>Ton manteau</h3><div id="couleurs" role="radiogroup" aria-label="Ton manteau"></div><button class="plein" id="vestOk">C’est moi</button></div></section>
+
+<section id="titre" hidden><div><p id="titreLieu"></p><h2 id="titreNom"></h2><p id="titreHist"></p><p id="titreOu"></p><div id="touches"></div><button class="plein" id="entrer">Entrer</button></div></section>
+
+<section id="jeu" hidden>
+  <div id="but"><b id="etape"></b><p id="butTxt"></p></div>
+  <div id="haut"><b id="temps"></b><button class="ico" data-a="indice" aria-label="Demander un indice"></button><button class="ico" data-a="carnet" aria-label="Carnet"></button><button class="ico" data-a="menu" aria-label="Menu"></button></div>
+  <div id="lunette" hidden></div>
+  <i id="viseur"></i><p id="aide"><kbd>E</kbd><span></span></p>
+  <div id="amis"></div>
+  <p id="sst" aria-live="polite"></p>
+  <div id="sac" role="group" aria-label="Ton sac"></div>
+  <p id="vueAide"></p><div id="vueB" hidden><button id="reculer" class="deco">Reculer</button><button id="clicPhoto" class="deco">Photographier</button></div>
+  <div id="tact" hidden><i id="manche" hidden><b></b></i><button data-t="agir" id="tAgir"><span></span></button><button data-t="saut">Saut</button><button data-t="bas">Bas</button><button data-t="lampe">Lampe</button><button data-t="lancer">Lancer</button><button data-t="roue">Gestes</button></div>
+  <button id="reprise" hidden><b>Clique pour reprendre</b><span>Échap rend la souris</span></button>
+</section>
+
+<section id="doc" hidden><div id="docCadre"></div><p id="docTxt"></p><div class="rang"><button id="docPhoto" class="deco"></button><button id="docFermer" class="plein">Reposer</button></div></section>
+<section id="carnet" hidden><div class="deco"><header><h2>Ton carnet</h2><button class="croix" data-f="carnet" aria-label="Fermer"></button></header><p id="carnetTxt"></p><div id="photos"></div></div></section>
+<section id="menu" hidden><div class="deco"><header><h2 id="menuNom">Pause</h2><button class="croix" data-f="menu" aria-label="Fermer"></button></header><div id="menuCorps"></div><div class="rang" id="menuBas"></div></div></section>
+<section id="indices" hidden><div class="deco"><header><h2>Un coup de pouce ?</h2><button class="croix" data-f="indices" aria-label="Fermer"></button></header><div id="indTxt"></div><button class="plein" id="indOk"></button></div></section>
+<section id="roue" hidden><div class="deco"><div id="roueG"></div><form id="tchat"><input maxlength="90" placeholder="Écrire un message" autocomplete="off" enterkeyhint="send" aria-label="Écrire un message"><button class="or">Dire</button></form></div></section>
+<section id="fin" hidden><div class="deco"><p id="finSur"></p><h2 id="finNom"></h2><p id="finTxt"></p><dl id="finStats"></dl><div class="rang"><button class="plein" id="finHall">On remet ça</button></div></div></section>
+<div id="voile"></div>
+<div id="toast" role="status"></div>
+
+<script src="../commun/three-149.min.js?v=a13f10ad"></script>
+<script src="reseau.js?v=af24ce3b"></script><script src="enigmes.js?v=fcbf0247"></script><script src="rendu.js?v=189cdd0c"></script><script src="dessins.js?v=954a9f21"></script><script src="son.js?v=98a4b4c2"></script><script src="monde.js?v=da2489ad"></script><script src="perso.js?v=0a6dc66b"></script><script src="scene.js?v=dc6a05ed"></script>
+<script src="film1.js?v=c05a9bff"></script><script src="film2.js?v=94e226f2"></script><script src="film3.js?v=21ee8184"></script><script src="hall.js?v=f9ef9912"></script><script src="jeu.js?v=74140504"></script>
+</body>
+</html>

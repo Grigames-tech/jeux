@@ -249,15 +249,15 @@
       return { code, bi };
     },
     async connect(bi, id, will) { return new Mqtt(BROKERS[bi], id, will).open(); },
-    // Essaie les relais et garde le premier qui répond : le suivant part dès que le précédent échoue, ou s'il tarde trop.
-    connectAny(id, willFor) {
+    // Essaie les relais et garde le premier qui répond : le suivant part dès que le précédent échoue, ou s'il tarde trop. first : celui qu'on essaie d'abord.
+    connectAny(id, willFor, first) {
       return new Promise((res, rej) => {
-        const all = BROKERS.map((url, bi) => new Mqtt(url, id, willFor(bi)));
+        const all = BROKERS.map((url, bi) => new Mqtt(url, id, willFor(bi))), ordre = all.map((_, i) => (i + (first || 0)) % all.length);
         let next = 0, failed = 0, won = false, timer = null;
         const go = () => {
           clearTimeout(timer);
           if (won || next >= all.length) return;
-          const bi = next++, m = all[bi];
+          const bi = ordre[next++], m = all[bi];
           timer = setTimeout(go, 1300);
           m.open().then(() => {
             if (won) { m.close(); return; }

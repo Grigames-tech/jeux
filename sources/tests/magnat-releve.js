@@ -1,0 +1,7 @@
+// Magnat : combien de temps pour que la partie reprenne quand l'hôte passe la porte ?
+const { ouvre, attends, jusque } = require('./jeu.js'); const act = (j, a) => j.js(a => { const e = [...document.querySelectorAll(`[data-act="${a}"]`)].find(e => e.offsetParent); if (!e) return 'pas de ' + a; e.click(); return 'ok'; }, a);
+(async () => {
+  const J = await ouvre(2, { grand: [], jeu: 'magnat' }), [A, B] = J; await Promise.all(J.map(j => j.pret())); await attends(900); await act(A, 'create'); await jusque(B, () => !document.querySelector('#h-inv').hidden, null, 9000); await act(B, 'invite-go'); await jusque(A, () => /Sacha/.test(document.querySelector('#l-players').innerText), null, 9000); console.log(await act(A, 'start'), await jusque(B, () => document.querySelector('#game').classList.contains('on'), null, 9000)); await attends(2500);
+  const t = Date.now(); await A.p.evaluate(() => SALLE.aller('duel')); let der = ''; while (Date.now() - t < 26000) { const m = await B.js(() => document.querySelector('#g-net').textContent + ' | ' + (document.querySelector('.toast,#toasts')?.innerText || '').replace(/\s+/g, ' ') + ' | ' + document.querySelector('#panel').innerText.replace(/\s+/g, ' ').slice(0, 90)); if (m !== der) console.log(Date.now() - t, der = m); await attends(300); }
+  console.log(await B.salle()); await J.b.close(); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

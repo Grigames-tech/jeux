@@ -1,13 +1,21 @@
-# jeux
+# Le Grand Duel
 
-Des jeux à faire entre potes, directement dans le navigateur. Rien à installer.
+Une loge pour te préparer, un couloir, et un jeu derrière chaque porte. Tu envoies un seul lien à tes potes, et vous passez d'un jeu à l'autre ensemble. Sur PC ou sur téléphone, rien à installer.
 
-**À quoi on joue ?** → https://grigames-tech.github.io/jeux/
+**Jouer → https://grigames-tech.github.io/jeux/**
 
-| Jeu | Joueurs | Lien |
+| Derrière la porte | Joueurs | Y aller tout droit |
 | --- | --- | --- |
-| Magnat, le jeu de plateau | 2 à 6 | https://grigames-tech.github.io/jeux/magnat/ |
+| **Les jeux télé** La Grande Soirée, La Carte, La Mise, Le Bac barré, Le Sommet | 1 à 2 | https://grigames-tech.github.io/jeux/ |
+| **Magnat** Le jeu de plateau où l’on achète tout | 1 à 6 | https://grigames-tech.github.io/jeux/#/magnat |
+| **Sortilège** Des cartes, des sorts et des coups bas | 1 à 6 | https://grigames-tech.github.io/jeux/#/sortilege |
+| **Les Loups de Brumeval** Un village, la nuit, et des menteurs | 1 à 10 | https://grigames-tech.github.io/jeux/#/loups |
+| **Cassette-toi !** Une situation gênante, une cassette pour répondre | 1 à 6 | https://grigames-tech.github.io/jeux/#/cassette |
+| **Bouge pas** Cache-cache, déguisé en tonneau ou en poule | 1 ou 2 | https://grigames-tech.github.io/jeux/#/bouge |
+| **Le train a faim** Trente voitures de nuit, et rien n’y dort | 1 à 4 | https://grigames-tech.github.io/jeux/#/train |
+| **La dernière séance** Trois salles d’où il faut sortir | 1 à 4 | https://grigames-tech.github.io/jeux/#/seance |
+| **21 dans le noir** Un duel de cartes sous les ampoules | 1 ou 2 | https://grigames-tech.github.io/jeux/#/noir |
 
-Un jeu = un dossier. La page d'accueil est `index.html`, avec une boîte par jeu.
+Un jeu = un dossier. Comment c'est rangé, comment modifier, essayer et publier : [`sources/LISEZMOI.txt`](sources/LISEZMOI.txt).
 
-Les fichiers qui servent à fabriquer Magnat sont dans `sources/magnat/` : tout est expliqué dans `LISEZMOI.txt`.
+Les polices et le moteur 3D sont des logiciels libres : [`commun/LICENCES.txt`](commun/LICENCES.txt).

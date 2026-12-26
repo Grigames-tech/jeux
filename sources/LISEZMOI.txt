@@ -1,0 +1,63 @@
+LE GRAND DUEL — ce qui sert à le fabriquer
+
+JOUER
+  https://grigames-tech.github.io/jeux/            la loge, le couloir, et un jeu derrière chaque porte
+  https://grigames-tech.github.io/jeux/#/noir      tout droit dans un jeu (le nom de son dossier après #/)
+
+OÙ TROUVER QUOI
+  index.html          la salle : le rideau, la petite porte au bord de l'écran, le menu, l'invitation. Elle ouvre les jeux dans un cadre.
+  commun/             ce que les jeux partagent
+    jeux.js             la liste des jeux : une ligne par jeu (titre, phrase, nombre de joueurs, couleurs)
+    salle.js, .css      la salle elle-même
+    liaison.js          la connexion entre joueurs : trois relais publics gratuits, essayés dans l'ordre
+    canal.js            le salon : qui est là, ce que chacun annonce, les messages
+    passerelle.js       donne à chaque jeu le salon, le pseudo et l'invitation (data-jeu="…" = son dossier)
+    polices/, vignettes/, three-*.min.js, LICENCES.txt
+  duel/               la loge, le couloir et les cinq jeux télé (La Grande Soirée, La Carte, La Mise, Le Bac barré, Le Sommet)
+    grands.js           la décoration des portes des grands jeux
+    data*.js, mise*.js, sommet.js    les questions
+    musique/            les musiques du Sommet
+  magnat/             fabriqué : ses vraies sources sont dans sources/magnat/ (voir LISEZMOI.txt là-bas)
+  sortilege/ loups/ cassette/ bouge/ train/ seance/ noir/     un jeu = un dossier, à modifier directement
+  sources/            jamais chargé par les joueurs : Magnat, le studio de musique, les outils d'essai
+
+AJOUTER UN JEU
+  1. Un dossier avec son index.html. En tête de page :
+       <script src="../commun/canal.js"></script>
+       <script src="../commun/passerelle.js" data-jeu="mon-jeu"></script>
+     Dans le jeu, window.claude.use('room') donne le salon : getPeers, onPeers, presence, emit, on… (voir le haut de passerelle.js).
+  2. Une ligne dans commun/jeux.js : sa porte arrive toute seule au bout du couloir. Pour la décorer : duel/grands.js.
+  3. Son image : commun/vignettes/mon-jeu.webp, 720 × 360.
+
+PUBLIER
+  bash sources/magnat/src/publier.sh      seulement si Magnat a changé
+  python3 sources/version.py              toujours, juste avant d'enregistrer : évite qu'un joueur mélange ancien et nouveau fichiers
+  git add -A, git commit, git push        le site se met à jour tout seul en une à deux minutes (compter 10 minutes pour tout le monde)
+
+ESSAYER  (il faut Node et Playwright ; dans sources/tests/)
+  npm i aedes ws                          une seule fois, pour le relais local
+  node serveur.js ../.. 8123              le site sur cette machine
+  node relais.mjs 9001                    un relais sur cette machine : les essais n'utilisent jamais les relais publics
+  puis, dans une autre fenêtre :
+  tous                chaque jeu s'ouvre sans erreur ni fichier manquant      canal            le salon : arrivées, départs, coupures
+  couloir             trois joueurs, un duo se forme, joue, s'arrête           joue             un jeu télé en entier, joué par des automates (map, bet, bac, top, soir)
+  recharge            recharger la page en pleine partie télé                  lien             un pote arrive par le lien d'un jeu, puis recharge
+  depart, sortie-tele quelqu'un sort en pleine partie : que voit l'autre ?     duo              un jeu en 3D à deux (train, bouge, seance)
+  loups-salon, loups-hote-part, loups-hote-previent                            magnat-salon, magnat-releve
+  telephone, tailles, poignee      mise en page, et là où la petite porte ne gêne aucun bouton
+  magnat-seul                      Magnat par son ancienne adresse, sans la salle
+  invitation, aide                 le billet d'invitation, les règles, les réglages
+  image, tuiles, image-lien, icone, polices      fabriquent les vignettes, l'image du lien, l'icône et le dossier des polices
+  GD_URL=https://grigames-tech.github.io/jeux/ node tous.js      les mêmes essais sur le vrai site
+
+LES MUSIQUES DU SOMMET  (sources/musique/ ; Python avec numpy, scipy, numba, et ffmpeg)
+  python3 morceaux.py sortie              calcule les 39 morceaux, à copier dans duel/musique/. Rien n'est enregistré ni échantillonné.
+  python3 controle.py                     vérifie volumes, boucles et instants forts
+
+À SAVOIR AVANT DE MODIFIER
+  Cet espace est public : aucun nom, aucune photo, aucune adresse. Les prénoms des essais (Camille, Sacha, Noa…) sont inventés.
+  Tout est original : pas d'image, de personnage, de logo ni de musique d'une œuvre connue. Les questions de culture peuvent en parler.
+  Les textes restent neutres (aucun genre supposé pour les joueurs).
+  Pas de raccourci de fichier (lien symbolique) : la publication du site peut échouer.
+  Pas de « lookbehind » dans les expressions régulières : les iPhone un peu anciens ne les lisent pas.
+  Le format des messages entre joueurs change ? Tout le monde doit recharger la page pour rejouer ensemble.

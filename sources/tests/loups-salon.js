@@ -1,0 +1,15 @@
+// Les Loups par le salon : ouvrir, rejoindre à trois, lancer, recharger une page ; puis deux veillées ouvertes au même instant
+const { ouvre, attends, jusque } = require('./jeu.js'), V = require('path').join(__dirname, 'photos/'), photo = process.argv[2];
+const lob = j => j.js(() => document.querySelector('#lobby').hidden ? 'PARTIE ' + document.querySelector('#phase').innerText.replace(/\s+/g, ' ') : document.querySelector('#lobby').innerText.replace(/\s+/g, ' ').slice(0, 420)), clic = (j, q) => j.js(q => { const e = document.querySelector(q); if (!e) return 'pas de ' + q; if (e.disabled) return q + ' inactif'; e.click(); return 'ok'; }, q);
+(async () => {
+  const J = await ouvre(3, { grand: photo ? [0, 1] : [], jeu: 'loups', taille: [1180, 700] }), [A, B, C] = J; await Promise.all(J.map(j => j.pret())); console.log('ouvert', J.dt());
+  for (const j of J) console.log(j.nom, '|', await j.js(() => document.querySelector('#m-amis')?.innerText.replace(/\s+/g, ' ') + ' | pseudo ' + document.querySelector('#nm')?.value));
+  if (photo) await A.photo(V + 'l1-accueil.png'); console.log('A ouvre :', await clic(A, '#m-amis')); console.log('B voit', await jusque(B, () => /Rejoindre/.test(document.querySelector('#m-amis')?.innerText), null, 15000), await B.js(() => document.querySelector('#m-amis')?.innerText.replace(/\s+/g, ' ')));
+  console.log(await clic(B, '#m-amis'), await clic(C, '#m-amis')); console.log('A voit 3', await jusque(A, () => document.querySelectorAll('.seats .seat:not(.free)').length === 3, null, 15000)); for (const j of J) console.log(j.nom, '|', await lob(j)); if (photo) { await A.photo(V + 'l1-salon.png'); await B.photo(V + 'l1-salon2.png'); } console.log(await A.salle());
+  console.log('lance', await clic(A, '#go')); console.log('B en jeu', await jusque(B, () => document.querySelector('#lobby').hidden && !!__T.VW, null, 20000)); await attends(5000); for (const j of J) console.log(j.nom, '|', await lob(j)); if (photo) { await A.photo(V + 'l1-jeu.png'); await B.photo(V + 'l1-jeu2.png'); }
+  await B.p.reload(); await B.pret(); console.log('B rechargé revient', await jusque(B, () => document.querySelector('#lobby').hidden, null, 15000), '|', await lob(B));
+  await A.p.evaluate(() => SALLE.aller('duel')); await attends(3500); console.log('A parti ; C :', await lob(C), '|', await C.js(() => (document.querySelector('#toast')?.innerText || '') + ' ' + [...document.querySelectorAll('[role=dialog],[role=alertdialog],#end,.alert')].filter(e => !e.hidden).map(e => e.innerText.replace(/\s+/g, ' ').slice(0, 200)).join(' / ')));
+  console.log(J.erreurs()); await J.b.close();
+  // course : deux veillées ouvertes au même instant
+  const K = await ouvre(2, { grand: [], jeu: 'loups' }); await Promise.all(K.map(j => j.pret())); await attends(1500); await Promise.all(K.map(j => clic(j, '#m-amis'))); await attends(5500); for (const j of K) console.log('course', j.nom, '|', await j.js(() => __T.NET.mode), '|', (await lob(j)).slice(0, 160)); console.log(await K[0].salle(), '\n', K.erreurs()); await K.b.close(); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

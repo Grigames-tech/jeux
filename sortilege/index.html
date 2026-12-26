@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="../commun/canal.js?v=6f3c5292"></script><script src="../commun/passerelle.js?v=27f02162" data-jeu="sortilege"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sortilège</title>
+<meta name="theme-color" content="#150b30">
+<link rel="stylesheet" href="../commun/polices/polices.css?v=82e78bf6">
+<link rel="stylesheet" href="style.css?v=ac7fab66">
+</head>
+<body>
+
+<!-- accueil -->
+<section id="accueil" class="ecran on" aria-label="Accueil"></section>
+<section id="prepa" class="ecran" aria-label="Préparer une partie"></section>
+<section id="tour" class="ecran" aria-label="La Tour"></section>
+<section id="amis" class="ecran" aria-label="Entre amis"></section>
+<section id="grimoire" class="ecran" aria-label="Grimoire"></section>
+
+<!-- la table -->
+<section id="jeu" class="ecran" aria-label="Table de jeu">
+ <div id="salle"></div>
+ <div id="lune"></div>
+ <canvas id="fond" aria-hidden="true"></canvas>
+ <div id="bustes"></div>
+ <div id="plateau"></div>
+ <div id="anneau" aria-hidden="true">
+  <svg viewBox="0 0 200 200">
+   <defs><radialGradient id="lueur"><stop offset="0" stop-opacity=".42" class="lc"/><stop offset=".7" stop-opacity=".1" class="lc"/><stop offset="1" stop-opacity="0" class="lc"/></radialGradient></defs>
+   <circle cx="100" cy="100" r="99" fill="url(#lueur)"/><circle cx="100" cy="100" r="90" fill="none" class="tc" stroke-opacity=".28" stroke-width="10"/><circle cx="100" cy="100" r="90" fill="none" class="tc" stroke-width="1.8"/>
+   <g id="runes"></g>
+   <g id="sens"><g id="fleches"><path d="M0-7L11 0L0 7L3 0Z"/><path d="M0-7L11 0L0 7L3 0Z"/><path d="M0-7L11 0L0 7L3 0Z"/><path d="M0-7L11 0L0 7L3 0Z"/></g></g>
+   <g id="boussole"></g>
+  </svg>
+ </div>
+ <button id="pioche" aria-label="Pioche"><i></i><i></i><i></i></button>
+ <div id="plafond" hidden><b>25</b><span>cartes max</span></div>
+ <div id="tas"></div>
+ <div id="orbe" hidden></div>
+ <div id="coul" aria-live="polite"></div>
+ <div id="sieges"></div>
+ <div id="bombe" hidden></div>
+ <header id="tete">
+  <button class="ib" id="bpause" aria-label="Pause et règles"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button id="manche" aria-label="Scores"></button>
+  <button class="ib son" aria-label="Couper ou remettre le son"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="ond" d="M15.500 8.500a5 5 0 010 7M18.500 5.500a9 9 0 010 13"/><path class="mu" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+ </header>
+ <div id="annonce" aria-hidden="true"></div>
+ <div id="dire"><p id="msg" aria-live="polite"></p><div id="acts"></div></div>
+ <div id="barre">
+  <button id="pouv" aria-label="Ton pouvoir"></button><span id="pouvn"></span>
+  <button class="ib" id="bmime" aria-label="Réagir"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M9 9.500v1M15 9.500v1M9 12.500q3 2 6 0"/></svg></button>
+  <div id="mabulle" class="bulle" role="status"></div>
+  <div id="temps" hidden><i></i></div>
+  <button id="ult" disabled><b>Ultime !</b><i></i></button>
+ </div>
+ <div id="main" role="group" aria-label="Ta main"></div>
+ <div id="info" role="status"></div>
+ <div id="mimes" hidden></div>
+ <div id="prisme"></div>
+ <div id="vision"></div>
+ <div id="duel"></div>
+ <div id="roue"></div>
+ <div id="eclair" aria-hidden="true"></div>
+</section>
+
+<div id="vols" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<dialog id="dlg"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script src="js/lettres.js?v=c69af8bd"></script>
+<script src="js/cartes.js?v=46f000f4"></script>
+<script src="js/persos.js?v=87e3dbec"></script>
+<script src="js/decors.js?v=20581b42"></script>
+<script src="js/moteur.js?v=c22f016e"></script>
+<script src="js/ia.js?v=f5f3dfd6"></script>
+<script src="js/son.js?v=4d2d71e1"></script>
+<script src="js/fx.js?v=57920541"></script>
+<script src="js/profil.js?v=6e0e040d"></script>
+<script src="js/etages.js?v=33422d06"></script>
+<script src="js/table.js?v=bfaa926f"></script>
+<script src="js/scenes.js?v=b3472b69"></script>
+<script src="js/reseau.js?v=cb668d1b"></script>
+<script src="js/partie.js?v=68bb8058"></script>
+<script src="js/ecrans.js?v=3c64fdfe"></script>
+<script src="js/main.js?v=f7fae408"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+// du monde dans le couloir, en grand : node couloir-photos.js <pc|tel>
+const { ouvre, attends, clic, dit, jusque } = require('./jeu.js'), V = require('path').join(__dirname, 'photos/'), tel = process.argv[2] === 'tel';
+(async () => {
+  const J = await ouvre(4, { grand: [0], taille: tel ? [390, 844] : [1280, 720], dpr: tel ? 2 : 2 }), [A, B, C, D] = J, n = tel ? 'd4t-' : 'd4-'; await Promise.all(J.map(j => j.pret())); console.log('prêtes en', J.dt()); if (tel) await A.photo(V + n + 'loge.png');
+  for (const j of J) await clic(j, 'couloir'); await attends(1200); await clic(B, 'd-cote'); await clic(C, 'd-cote'); await clic(D, 'd-cote'); await attends(900); await clic(B, 'd-loups'); await clic(C, 'd-loups'); await clic(D, 'd-sortilege'); if (tel) await A.photo(V + n + 'tele.png'); await clic(A, 'd-cote'); await attends(2500); if (tel) await A.photo(V + n + 'grands.png');
+  await clic(A, 'd-loups'); await jusque(A, () => !!document.getElementById('entrer')); await clic(B, 'danser'); await clic(C, 'danser'); await attends(1800); await A.photo(V + n + 'loups.png'); console.log(await dit(A, 400));
+  await clic(A, 'reculer'); await jusque(A, () => !document.getElementById('reculer')); await B.js(() => { }); await attends(1400); await clic(D, 'reculer'); await attends(900); await A.photo(V + n + 'groupe.png'); console.log(J.dt(), await A.js(() => JSON.stringify({ tri: SET.test?.R.info.render.triangles, appels: SET.test?.R.info.render.calls, q: SET.q }))); console.log(J.erreurs().split('\n').filter(l => !/WebGL|3D indis|three-128|api\.init|at boot/.test(l)).join('\n')); await J.b.close();
+})().catch(e => { console.error(e); process.exit(1); });

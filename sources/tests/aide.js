@@ -1,0 +1,11 @@
+// aide et réglages de la loge, puis quitter une partie et la reprendre : node aide.js
+const { ouvre, attends, clic, dit, jusque } = require('./jeu.js'), V = require('path').join(__dirname, 'photos/'), cl = P => P.js(() => document.body.className);
+(async () => {
+  const J = await ouvre(2, { grand: [0], leger: true, taille: [390, 760], dpr: 1.5 }), [A, B] = J; await Promise.all(J.map(j => j.pret())); await attends(500);
+  console.log(await clic(A, 'help')); await attends(500); await A.photo(V + 'r3-aide.png'); console.log('aide :', await A.js(() => document.querySelector('dialog[open]')?.innerText.replace(/\s+/g, ' ').slice(0, 700))); await A.js(() => document.querySelector('dialog[open]')?.close());
+  console.log(await A.js(() => { const b = [...document.querySelectorAll('gd-haut button')].at(-1); b.click(); return b.id; })); await attends(500); await A.photo(V + 'r3-regl.png'); console.log('réglages :', await A.js(() => document.querySelector('dialog[open]')?.innerText.replace(/\s+/g, ' ').slice(0, 600))); await A.js(() => document.querySelector('dialog[open]')?.close());
+  for (const j of J) await clic(j, 'couloir'); await attends(600); for (const j of J) await clic(j, 'd-bet'); const ok = () => { const b = document.getElementById('launch'); return !!b && !b.disabled; }; await jusque(A, ok); await jusque(B, ok); await clic(A, 'launch'); await clic(B, 'launch'); await jusque(A, () => /p-intro/.test(document.body.className), null, 15000); for (const j of J) await clic(j, 'ready'); await jusque(A, () => /p-pick/.test(document.body.className), null, 9000); console.log('en jeu', await cl(A), await cl(B));
+  await B.p.evaluate(() => SALLE.aller('noir')); await attends(2500); console.log('Sacha sort vers 21 dans le noir ; Camille :', await cl(A), '|', await A.js(() => document.getElementById('toast')?.textContent), '|', (await dit(A, 300)));
+  await B.p.evaluate(() => SALLE.aller('duel')); await attends(3500); console.log('Sacha revient :', await cl(B), await dit(B, 260)); await A.photo(V + 'r3-seul.png'); console.log('Camille :', await cl(A), await dit(A, 260));
+  console.log(J.dt(), J.erreurs().split('\n').filter(l => !/WebGL|closed before|three-128|api\.init|at boot|3D indis/.test(l)).join('\n')); await J.b.close(); process.exit();
+})().catch(e => { console.error(e); process.exit(1); });

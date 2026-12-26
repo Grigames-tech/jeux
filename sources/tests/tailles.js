@@ -1,0 +1,9 @@
+// la loge et le couloir à une taille donnée : node tailles.js 390x664 [porte télé]
+const { ouvre, attends, clic, jusque } = require('./jeu.js'), V = require('path').join(__dirname, 'photos/'), T = process.argv[2] || '390x664', [w, h] = T.split('x').map(Number), tv = process.argv[3] || 'd-map';
+const ou = (A, L) => A.js(L => L.map(i => { const e = document.getElementById(i); if (!e) return ''; const r = e.getBoundingClientRect(); return i + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom); }).filter(Boolean).join(', ') + ' sur ' + innerHeight + ', page ' + document.scrollingElement.scrollHeight, L);
+(async () => {
+  const J = await ouvre(2, { grand: [0], taille: [w, h], dpr: 1.5 }), [A, B] = J, n = V + 'd5-' + T + '-', R = () => jusque(A, () => !!document.getElementById('reculer')); await Promise.all(J.map(j => j.pret())); await attends(500); await A.photo(n + '1.png'); console.log(T, 'loge', await ou(A, ['couloir', 'inv']));
+  for (const j of J) await clic(j, 'couloir'); await jusque(A, () => !!document.getElementById('d-cote')); await attends(500); await A.photo(n + '2.png'); await clic(A, tv); await clic(B, 'd-cote'); await R(); await attends(900); await A.photo(n + '3.png'); console.log('porte télé', await ou(A, ['ordi', 'launch', 'inv', 'ici']));
+  await clic(A, 'reculer'); await attends(300); await clic(B, 'd-loups'); await clic(A, 'd-cote'); await attends(900); await A.photo(n + '4.png'); await jusque(A, () => !!document.getElementById('d-loups')); await clic(A, 'd-loups'); await jusque(A, () => !!document.getElementById('entrer')); await attends(900); await A.photo(n + '5.png'); console.log('grande porte', await ou(A, ['entrer', 'inv']));
+  console.log(J.erreurs().split('\n').filter(l => !/WebGL|3D indis|three-128|api\.init|at boot|WebSocket is closed/.test(l)).join('\n'), J.dt()); await J.b.close(); process.exit();
+})().catch(e => { console.error(e); process.exit(1); });
