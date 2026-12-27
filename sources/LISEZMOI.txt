@@ -2,18 +2,18 @@ GRIGAMES — ce qui sert à le fabriquer
 
 JOUER
   https://grigames-tech.github.io/jeux/            la loge, le couloir, et un jeu derrière chaque porte
-  https://grigames-tech.github.io/jeux/#/noir      tout droit dans un jeu (le nom de son dossier après #/)
+  https://grigames-tech.github.io/jeux/#/magnat    tout droit dans un jeu (le nom de son dossier après #/)
 
 OÙ TROUVER QUOI
   index.html          la salle : le rideau, la petite porte au bord de l'écran, le menu, l'invitation. Elle ouvre les jeux dans un cadre.
   commun/             ce que les jeux partagent
-    jeux.js             la liste des jeux : une ligne par jeu (titre, phrase, nombre de joueurs, couleurs)
+    jeux.js             la liste des jeux : une ligne par jeu (titre, phrase, nombre de joueurs, couleurs), et ceux qui sont en travaux
     salle.js, .css      la salle elle-même
     liaison.js          la connexion entre joueurs : trois relais publics gratuits, essayés dans l'ordre
     canal.js            le salon : qui est là, ce que chacun annonce, les messages
     passerelle.js       donne à chaque jeu le salon, le pseudo et l'invitation (data-jeu="…" = son dossier)
     polices/, vignettes/, three-*.min.js, LICENCES.txt
-  duel/               la loge, le couloir et Le Grand Duel, l'émission des cinq jeux télé (La Grande Soirée, La Carte, La Mise, Le Bac barré, Le Sommet)
+  duel/               la loge, le couloir et Le Grand Duel, l'émission des cinq jeux télé (La Grande Soirée, La Case, La Mise, Le Bac barré, Le Sommet)
     grands.js           la décoration des portes des grands jeux
     data*.js, mise*.js, sommet.js    les questions
     musique/            les musiques du Sommet
@@ -30,6 +30,16 @@ AJOUTER UN JEU
      Dans le jeu, window.claude.use('room') donne le salon : getPeers, onPeers, presence, emit, on… (voir le haut de passerelle.js).
   2. Une ligne dans commun/jeux.js : sa porte arrive toute seule au bout du couloir. Pour la décorer : duel/grands.js.
   3. Son image : commun/vignettes/mon-jeu.webp, 720 × 360.
+
+METTRE UN JEU EN TRAVAUX, OU LE ROUVRIR
+  Une seule ligne, à la fin de commun/jeux.js : GD.TRAVAUX = ['soir', 'train', …]; puis publier.
+    les jeux télé : soir (La Grande Soirée), map (La Case), bet (La Mise), top (Le Sommet), bac (Bac barré). Les autres : le nom de leur dossier.
+  Sa porte reste dans le couloir, barrée. Le menu, les liens directs et les boutons « Rejoindre » refusent aussi, avec un petit mot.
+  L'accès admin ouvre quand même ces jeux, sur l'appareil où on l'a donné : ouvrir une fois …/jeux/#admin-LE-CODE, ou taper le code dans
+  le menu, à « Changer de salon ». Le menu a alors un réglage « Voir comme un joueur ». Pour essayer à deux, les deux appareils doivent l'avoir.
+  Le code n'est écrit nulle part dans cet espace, et ne doit pas l'être : seulement son empreinte (GD.ADMIN).
+  Le changer, ou en refaire un s'il est perdu : python3 sources/admin.py. L'ancien ne marche plus, sur aucun appareil.
+  C'est une serrure simple : le site est public, il n'y a rien de secret derrière.
 
 PUBLIER
   bash sources/magnat/src/publier.sh      seulement si Magnat a changé
@@ -49,8 +59,10 @@ ESSAYER  (il faut Node et Playwright ; dans sources/tests/)
   telephone, tailles, poignee      mise en page, et là où la petite porte ne gêne aucun bouton
   magnat-seul                      Magnat par son ancienne adresse, sans la salle
   invitation, aide                 le billet d'invitation, les règles, les réglages
+  travaux                          les jeux en travaux : fermés pour les joueurs, ouverts en admin (GD_ADMIN=<code> pour essayer aussi le vrai code)
   nom                              le nom affiché partout : GRIGAMES, et Le Grand Duel sur le plateau télé
   memes                            Cassette-toi : les memes d'un joueur arrivent chez les autres (memes coffre, seul, voisin, part : voir en haut du fichier)
+  Dans les essais, tout le monde a l'accès admin, sauf les joueurs de la liste « joueurs » (jeu.js).
   image, tuiles, image-lien, icone, polices      fabriquent les vignettes, l'image du lien, l'icône et le dossier des polices
   GD_URL=https://grigames-tech.github.io/jeux/ node tous.js      les mêmes essais sur le vrai site
 

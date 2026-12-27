@@ -22,7 +22,7 @@ const ic = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="
 const I = {
   films: 'M3 9h18v11H3zM3 9l1-4 17-1v5M8 5l2 4M14 4.500l2 4.500', series: 'M3 7h18v12H3zM8 3l4 4 4-4M7 22h10', jeux: 'M7 8h10a5 5 0 0 1 0 10c-2 0-2.500-2-5-2s-3 2-5 2A5 5 0 0 1 7 8zM8 11v4M6 13h4M16 12v.1M18 14v.1',
   pop: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', monde: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', labo: 'M9 3h6M10 3v6L4 19a1.500 1.500 0 0 0 1.300 2h13.400A1.500 1.500 0 0 0 20 19L14 9V3M7.500 15h9',
-  pie: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 12V3M12 12l7.800 4.500M12 12l-7.800 4.500', map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', bac: 'M12 2l9 5v10l-9 5-9-5V7zM8.500 16L12 8l3.500 8M9.700 13.500h4.600',
+  pie: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 12V3M12 12l7.800 4.500M12 12l-7.800 4.500', trav: 'M3 7h18v6H3zM6.5 13v7M17.5 13v7M8 7l-3.5 6M13.5 7L10 13M19 7l-3.5 6', map: 'M3.5 3.5H10V10H3.5zM14 3.5h6.5V10H14zM3.5 14H10v6.5H3.5zM14 14h6.5v6.5H14z', bac: 'M12 2l9 5v10l-9 5-9-5V7zM8.500 16L12 8l3.500 8M9.700 13.500h4.600',
   hint: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5.5 1.100.5 1.600h6c0-.5-.1-1.100.5-1.600A6 6 0 0 0 12 3z', dbl: 'M4 16l5-5 3 3 8-8M15 6h5v5', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', pen: 'M4 20l1-4L16 5l3 3L8 19zM13.500 7.500l3 3', steal: 'M4 8h13l-3-3M20 16H7l3 3', redo: 'M4 12a8 8 0 1 0 2.300-5.700M4 4v5h5', bet: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 11.400v1.200M12 3V1M21 12h2', cup: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4.500 3.500 5M17 6h3c0 3-1 4.500-3.500 5M12 14v4M8 21h8M9 18h6', talk: 'M4 5h16v11h-8l-5 4v-4H4z', time: 'M12 4a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 8v5l3 2M9 2h6'
 };
 Object.assign(I, { top: 'M3 20l6-11 4 6 2-3 6 8zM9 9V3l4 2-4 2', half: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M12 8h7.900M12 12h9M12 16h7.900', crowd: 'M5 20v-6M10 20V8M15 20v-9M20 20V5', phone: 'M6 3h4l2 5-2.500 1.500a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
@@ -60,8 +60,8 @@ function reelNames(q) { // les thèmes qui défilent pendant le tirage : les mê
   return [...out, BETS[q.card].n];
 }
 const MODES = {
-  soir: { n: 'La Grande Soirée', i: ic(I.star), d: 'Toute une émission : trois épreuves tirées à la roue, des étoiles à gagner, et une finale inédite.', r: [['wheel', 'Trois épreuves : La Carte, La Mise et le Bac barré. La roue décide de l’ordre, une épreuve après l’autre.'], ['star', 'La première rapporte 1 étoile, la deuxième 2, la troisième 3. En cas d’égalité, chacun prend les étoiles.'], ['fer', 'Pour finir, Le Bras de fer : vos étoiles vous donnent de l’avance, mais c’est la finale qui désigne qui remporte la soirée.']] },
-  map: { n: 'La Carte', i: ic(I.map), d: 'Douze cases à prendre, et à se voler.', r: [['map', 'À ton tour, attaque une case : libre ou déjà prise par l’autre.'], ['time', 'Vous répondez tous les deux. Si vous avez juste tous les deux, le plus rapide prend la case.'], ['cup', 'Une case vaut 1 point. Les deux cases d’un même thème font une paire : 1 point de plus. Le plus haut total gagne.']] },
+  soir: { n: 'La Grande Soirée', i: ic(I.star), d: 'Toute une émission : trois épreuves tirées à la roue, des étoiles à gagner, et une finale inédite.', r: [['wheel', 'Trois épreuves : La Case, La Mise et le Bac barré. La roue décide de l’ordre, une épreuve après l’autre.'], ['star', 'La première rapporte 1 étoile, la deuxième 2, la troisième 3. En cas d’égalité, chacun prend les étoiles.'], ['fer', 'Pour finir, Le Bras de fer : vos étoiles vous donnent de l’avance, mais c’est la finale qui désigne qui remporte la soirée.']] },
+  map: { n: 'La Case', i: ic(I.map), d: 'Douze cases à prendre, et à se voler.', r: [['map', 'À ton tour, attaque une case : libre ou déjà prise par l’autre.'], ['time', 'Vous répondez tous les deux. Si vous avez juste tous les deux, le plus rapide prend la case.'], ['cup', 'Une case vaut 1 point. Les deux cases d’un même thème font une paire : 1 point de plus. Le plus haut total gagne.']] },
   bet: { n: 'La Mise', i: ic(I.bet), d: 'Un thème, un niveau de 1 à 10 : plus c’est dur, plus ça rapporte.', r: [['bet', 'Chacun son tour : un thème tombe, tu choisis ton niveau de 1 (très facile) à 10 (pour les experts).'], ['pen', 'Bonne réponse : autant de points que ton niveau. Raté : zéro. Et quand l’autre joue, parie sur sa réponse : 1 point si tu vois juste.'], ['cup', 'Le premier à atteindre l’objectif gagne, mais l’autre a toujours droit à un dernier tour pour le dépasser.']] },
   top: { n: 'Le Sommet', i: ic(I.top), d: 'En équipe : quatre réponses, une échelle de gains, et un million tout en haut.', r: [['top', 'Vous jouez ensemble. À chaque question, l’un de vous est au fauteuil et choisit parmi quatre réponses ; l’autre lui souffle son conseil.'], ['lock', 'Pas de chrono : on valide par « C’est mon dernier mot ». Une erreur et vous retombez au dernier palier. Vous pouvez aussi vous arrêter et garder vos gains.'], ['phone', 'Quatre jokers pour toute la partie : Moitié-moitié, Avis du public, Changer de question et Appel à mamie, trente secondes au téléphone, et elle n’a pas toujours raison.']] },
   bac: { n: 'Bac barré', i: ic(I.bac), d: 'Une lettre, huit catégories absurdes, deux minutes.', r: [['bac', 'Le dé donne la lettre. Trouve une réponse pour chaque catégorie.'], ['talk', 'Les réponses sont dévoilées une par une. À toi d’accepter ou de refuser celles de l’autre.'], ['cup', 'Réponse unique : 2 points. Identique : 1 point. La dernière manche compte double.'], ['dbl', 'Des manches spéciales tombent en cours de partie : catégorie piège qui compte triple, manche éclair, lettre interdite.'], ['hint', 'Après chaque manche, donne ton coup de cœur à la réponse la plus drôle de l’autre : 1 point bonus. Et trois jokers par partie : Copieur, Coup double, Change-moi ça.']] }
@@ -194,7 +194,7 @@ function start() {
   S.bis = mode; step('intro', introMs());
 }
 const stats = () => [0, 1].map(() => ({ n: 0, ok: 0, ms: 0, vol: 0, uni: 0, non: 0 }));
-function deal(mode, N) { // N : tours de La Carte, points à atteindre dans La Mise, ou manches du Bac
+function deal(mode, N) { // N : tours de La Case, points à atteindre dans La Mise, ou manches du Bac
   const { len, jok } = S.set, j = jok ? 1 : 0; S.sx = stats();
   if (mode === 'bac') S.b = { r: 0, N, won: [0, 0], pts: [0, 0], used: '', cats: [], jk: [[j, j, j], [j, j, j]], bag: [] }; // jokers : Copieur, Coup double, Change-moi ça
   else if (mode === 'top') S.m = { N: LAD[len].length, len, k: 0, cand: S.bot ? 0 : S.first, jk: [j, j, j, j], used: [], ju: 0, bis: S.bis === 'top' };
@@ -227,7 +227,7 @@ function tirer() { // la question suivante de la finale, ou la fin
 }
 const ferNow = () => { const q = S.q; return Math.max(-q.G, Math.min(q.G, q.pos + (S.ph === 'show' && shown() ? q.mv : 0))); }, mine2 = v => me() ? -v : v; // où est le curseur ; mine2 : vu de mon côté
 const askMs = () => S?.q?.kind === 'fer' ? T.fer : T.ask, dbR = b => b.r === b.N && b.N > 2; // dbR : manche du Bac qui compte double (jamais quand il n'y en a qu'une ou deux)
-// La Carte : chaque thème a deux cases. Tenir les deux fait une paire, qui vaut 1 point de plus.
+// La Case : chaque thème a deux cases. Tenir les deux fait une paire, qui vaut 1 point de plus.
 const duos = (own, bt, p) => [0, 1, 2, 3, 4, 5].filter(t => bt.every((x, c) => x !== t || own[c] === p));
 const mapPts = (own, bt, p) => own.filter(x => x === p).length + duos(own, bt, p).length;
 // La Mise : pendant que l'un répond, l'autre parie sur sa réussite. Pas de pari sur le tout dernier tour, qui décide de la partie.
@@ -260,7 +260,7 @@ function ask(x, j) {
   if (q.kind === 'bet') { Object.assign(q, base, { lvl: x, lv: 0, i: 0, gain: 0, vr: bpick(q.card, x) }); return step('ask', T.ask + mclimb(x)); }
   const t = q.bt[x]; Object.assign(q, base, { cell: x, th: t, lv: S.set.lv, i: draw(t, S.set.lv) });
   if (use === 1) { const c = q.bt.map((_, k) => k).filter(k => k !== x && canHit(k)); q.dbl = c.length ? rnd(c) : -1; }
-  step('theme', T.theme); // La Carte : le présentateur annonce d'abord la case et son thème, la question vient après
+  step('theme', T.theme); // La Case : le présentateur annonce d'abord la case et son thème, la question vient après
 }
 function outcome() {
   const q = S.q, t = q.turn, g = [];
@@ -708,7 +708,7 @@ function direct(lateIn) {
       }
       if (S.g && S.g.k >= 0) { // La Grande Soirée : présentation courte de l'épreuve qui commence, ou de la finale
         const g = S.g, fin = g.cur === 'fer', M = MI(g.cur), v = g.k + 1; if (!lateIn) wipe(); SND.music(null); moods('idle'); SET.turn(-1); SET.shot('crane', true); SET.light('dark');
-        SET.wall(fin ? { k: 'text', t: 'LA FINALE', s: 'LE BRAS DE FER' } : g.cur === 'map' ? { k: 'text', t: 'LA CARTE', s: 'DOUZE CASES À PRENDRE' } : { k: g.cur === 'bet' ? 'mise' : 'bac' }); snd(fin ? 'gala' : 'sting');
+        SET.wall(fin ? { k: 'text', t: 'LA FINALE', s: 'LE BRAS DE FER' } : g.cur === 'map' ? { k: 'text', t: 'LA CASE', s: 'DOUZE CASES À PRENDRE' } : { k: g.cur === 'bet' ? 'mise' : 'bac' }); snd(fin ? 'gala' : 'sting');
         at(500, () => { SET.light('win'); SET.clap(fin ? 1.8 : 1); if (fin) SET.sweep(); talk(fin ? `Voici la finale : Le Bras de fer ! Une question, deux réponses, et un curseur à tirer de son côté.` : `Place à l’épreuve : ${M.n} ! ${etl(v)} en jeu.`); });
         at(fin ? 3600 : 2900, () => { SET.light('normal'); SET.shot(fin ? 'wall' : 'host', true); SND.music('gala'); if (fin) { SET.wall(ferWall({ s: S.q.a0 ? `${Math.abs(S.q.a0)} CRAN${Math.abs(S.q.a0) > 1 ? 'S' : ''} D’AVANCE POUR ${nm(S.q.a0 > 0 ? 0 : 1).toUpperCase()}` : 'DÉPART À ÉGALITÉ' })); talk(S.q.a0 ? `Grâce à ses étoiles, ${nm(S.q.a0 > 0 ? 0 : 1)} part avec ${Math.abs(S.q.a0) > 1 ? NB[Math.abs(S.q.a0)] + ' crans' : 'un cran'} d’avance.` : 'Autant d’étoiles des deux côtés : départ à égalité !', true); } }); if (fin) at(8200, () => SET.shot('duel')); break;
       }
@@ -753,7 +753,7 @@ function direct(lateIn) {
       const t = TH[q.th], P = mine2(q.pos), hot = Math.abs(q.pos) >= q.G - 2, x2a = q.x2 && q.n === Math.ceil(q.N * 2 / 3) + 1; SND.music(q.x2 || hot ? 'm2' : 'm1'); moods('idle'); SET.light(x2a ? 'win' : 'normal'); SET.turn(-1); SET.wall(ferWall({ s: x2a ? 'TOUT COMPTE DOUBLE' : t.n.toUpperCase() })); SET.shot(q.n % 3 ? 'wall' : 'duel', true); snd(x2a ? 'flash' : 'deal');
       at(250, () => talk(`${q.n > q.N ? 'Mort subite ! ' : x2a ? 'À partir de maintenant, tout compte double ! ' : q.n === 1 ? 'Première question. ' : hot ? `Attention, ${nm(q.pos > 0 ? 0 : 1)} n’est plus très loin du bout. ` : ''}${t.n} !`)); break;
     }
-    { // La Carte : on prend le temps d'annoncer la case choisie avant la question
+    { // La Case : on prend le temps d'annoncer la case choisie avant la question
       const t = TH[q.th], p = q.turn, w = q.own[q.cell]; SND.music(null); moods('idle'); SET.light('normal'); SET.turn(slot(p), 1.4); SET.shot('wall', true); snd('sting');
       SET.wall({ k: 'text', t: t.n.toUpperCase(), s: w >= 0 ? `CASE DE ${nm(w).toUpperCase()}` : 'CASE LIBRE', c: t.c, d: '#2d0716' });
       at(350, () => talk(`${nm(p)} attaque ${w >= 0 ? `la case de ${nm(w)}` : 'une case libre'}. Le thème : ${t.n} !${q.j === 1 ? ' Avec un Coup double.' : q.j === 2 ? ' Avec le Verrou.' : ''}`));
@@ -846,7 +846,7 @@ function direct(lateIn) {
       if (first) { SND.track(null, { out: 1.2 }); SND.over('premiere', { alt: () => SND.play('question') }); at(200, () => fall(5400)); at(3600, bed); lead = 4300; }
       else if (!dim && !neuve) { if (l > 4) { SND.track(null, { out: .4 }); SND.over('premiere', { from: .1, len: 4.6, alt: () => SND.play('question') }); fall(3200); at(2300, bed); lead = 2500; } else { bed(); fall(1700); lead = 900; } }
       else { bed(); down = true; $('shade').classList.add('down'); SET.turn(slot(c), 1.5); if (neuve) SET.light('dark'); }
-      at(Math.max(0, lead - 100), () => SET.shot('host', true)); at(lead, () => readQ(neuve ? `Voici la nouvelle question, toujours pour ${say(L[m.k])}.` : `Question ${m.k + 1}, pour ${say(L[m.k])}. ${nm(c)}, c’est à toi.`, x)); break;
+      at(Math.max(0, lead - 100), () => SET.shot('host', true)); at(lead, () => readQ(neuve ? `Voici la nouvelle question, toujours pour ${say(L[m.k])}.` : `Question ${m.k + 1}, pour ${say(L[m.k])}.`, x)); break;
     }
     case 'mj': {
       const m = S.m, j = m.jx, B = { c: '#1f5fe0', d: '#07184d' }, keep = () => SND.track('q' + MUS[lvl()], { out: .8, alt: () => SND.music('deep') }); moods('idle'); SET.mood('host', 'ok'); SET.light('normal'); SND.music(null);
@@ -946,6 +946,7 @@ function loge(cut = true) { SET.place('loge'); SET.light('normal'); SET.dance(0,
 let hw = null, hraf = 0, yaw = 0, ptr = null;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, jump = () => still || !SET.ok, inHall = () => !!(role && S && hw && ['lobby', 'entre'].includes(S.ph)); // jump : sans animation, on passe d'une porte à l'autre d'un coup
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = v => Math.round(v * 100) / 100, lx = x => lim(x, COULOIR.x0, COULOIR.x1), lz = z => lim(z, COULOIR.z0, COULOIR.z1);
+const travaux = k => window.SALLE?.travaux?.(k) | 0, clos = i => travaux(PORTES[i]?.k) === 1; // travaux : 1, la porte est fermée ; 2, fermée aux autres mais ouverte pour moi (accès admin) ; 0, ouverte à tout le monde. Voir ../commun/jeux.js
 const grand = i => PORTES[i]?.jeu, nomP = i => grand(i) ? PORTES[i].t : MODES[PORTES[i].k].n, icP = i => grand(i) ? ic(grand(i).i || I.star) : MODES[PORTES[i].k].i, porteDe = id => PORTES.findIndex(d => d.k === id); // grand : la fiche du jeu, derrière une porte de l'aile des grands jeux
 const autres = () => hw ? [...hw.o.values()] : [], face2 = () => { const id = S?.pl?.[1 - me()]?.pid; return autres().find(o => o.pid === id) || null; }; // face2 : l'autre joueur de mon duel
 const atOf = p => !hw ? -1 : p === me() ? hw.moi.at : face2()?.at ?? -1, goOf = p => !hw ? 0 : p === me() ? hw.moi.go : S.att ? 0 : face2()?.go || 0;
@@ -959,7 +960,7 @@ function hallIn(i = -1, ou) { // on arrive : à l'angle des deux ailes, devant l
   hallGens(); hallTick(); if (!hraf) hraf = requestAnimationFrame(hallLoop);
 }
 const hallLoop = () => { hraf = 0; try { hallTick(); } catch (e) { console.error(e); } if (inHall()) hraf = requestAnimationFrame(hallLoop); };
-const hallMsg = () => { const A = hw.moi, g = A.g || [null, null, -1], n = v => v === null ? null : r2(v); return [S.pl[1] || role === 'guest' ? 1 : 0, r2(A.x), r2(A.z), A.mx, A.mz, n(g[0]), n(g[1]), g[2], A.at, A.go, A.dn, dress ? 1 : 0, A.ta, S.ph === 'entre' ? S.door : hw.sas ? hw.sas.i : -1]; };
+const hallMsg = () => { const A = hw.moi, g = A.g || [null, null, -1], n = v => v === null ? null : r2(v); return [S.pl[1] || role === 'guest' ? 1 : 0, r2(A.x), r2(A.z), A.mx, A.mz, n(g[0]), n(g[1]), g[2], A.at, A.go, A.dn, dress ? 1 : 0, A.ta, S.ph === 'entre' ? S.door : hw.sas ? hw.sas.i : -1, clos(A.at) ? 1 : 0]; };
 function hallSend() { hw.sa = performance.now(); if (room) room.presence({ w: hallMsg() }).catch(() => {}); }
 const okW = w => Array.isArray(w) && w.length > 13 && w.every((n, i) => Number.isFinite(n) || (n === null && (i === 5 || i === 6)));
 function hallGens() { // qui est là, et ce que chacun annonce
@@ -967,7 +968,7 @@ function hallGens() { // qui est là, et ce que chacun annonce
   for (const p of peers) {
     const q = p.presence, w = q?.w; if (p.isMe || q?.x !== VER || !q.pid || q.pid === pid || !okW(w)) continue; vus.add(p.peer); let o = hw.o.get(p.peer); const k = w.join(), porte = v => PORTES[v] ? v : -1;
     if (!o) { hw.o.set(p.peer, o = marcheur(lx(w[1]), lz(w[2]))); o.id = p.peer; o.d0 = w[10]; o.emo = q.e?.n || 0; }
-    if (q.lk !== o.lk0) { o.lk0 = q.lk; o.lk = okLk(q.lk); } Object.assign(o, { pid: String(q.pid).slice(0, 12), nom: String(q.name || '').slice(0, 20) || 'Quelqu’un', av: okAv(q.av), j: q.j || null, libre: !w[0] && !q.j });
+    if (q.lk !== o.lk0) { o.lk0 = q.lk; o.lk = okLk(q.lk); } Object.assign(o, { pid: String(q.pid).slice(0, 12), nom: String(q.name || '').slice(0, 20) || 'Quelqu’un', av: okAv(q.av), j: q.j || null, libre: !w[0] && !q.j && !w[14], hors: !!w[14] });
     if (q.e && q.e.n !== o.emo) { o.emo = q.e.n; if (EMO[q.e.k]) bubble(o.id, q.e.k); }
     if (k === o.k) continue; const x = lx(w[1]), z = lz(w[2]), X = o.x + o.ex, Z = o.z + o.ez, far = !o.k || jump() || Math.hypot(X - x, Z - z) > 4; o.k = k;
     Object.assign(o, { x, z, mx: Math.sign(w[3]), mz: Math.sign(w[4]), g: w[5] === null || w[6] === null ? null : [lx(w[5]), lz(w[6]), porte(w[7])], at: porte(w[8]), go: w[9] ? 1 : 0, dn: w[10], lo: w[11] ? 1 : 0, ta: w[12], ent: porte(w[13]), ex: far ? 0 : X - x, ez: far ? 0 : Z - z });
@@ -1017,7 +1018,7 @@ function hallTick() { // appelé à chaque image, et cinq fois par seconde même
     } else if (hw.sas) { const u = lim((now - hw.sas.t - 250) / 1500, 0, 1); big.push(hw.sas.i); p = passe(A, PORTES[hw.sas.i], 0, u); } else rond(A, moi);
     SET.put(0, ...p); const ids = new Set();
     for (const o of L) { if (o.lo || o.u >= 1) continue; ids.add(o.id); SET.passant(o.id, o.av, o.lk); if (o === P || o.ent >= 0) SET.put(o.id, ...passe(o, PORTES[o === P ? S.door : o.ent], o.cote || 0, o.u)); else { SET.put(o.id, o.x + o.ex, o.z + o.ez, o.dir, o.v); rond(o, TEINTES[o.lk[0]][1]); } }
-    SET.reste(ids); const open = [...new Set(la.map(q => q[0]))].filter(i => grand(i) || la.filter(q => q[0] === i).length > 1);
+    SET.reste(ids); const open = [...new Set(la.map(q => q[0]))].filter(i => !clos(i) && (grand(i) || la.filter(q => q[0] === i).length > 1));
     SET.hall({ la, big, open, ordi: !!(duel && S.bot), goal: A.g && A.g[2] < 0 && !jump() ? [A.g[0], A.g[1], moi] : null, ...(A.at >= 0 && !duel ? { door: A.at } : {}) }); if (!duel) SET.shot(hw.sas ? 'entre' : A.at >= 0 ? 'porte' : 'hall');
   }
   if (S.ph === 'lobby') paire(); if (!inHall()) return; if (hw.vue && now - (hw.vt || 0) > 120) { hw.vue = false; hw.vt = now; view(); }
@@ -1025,7 +1026,7 @@ function hallTick() { // appelé à chaque image, et cinq fois par seconde même
   const B = face2(), sig = [A.at, A.go, al, B?.at ?? -1, B?.go | 0, !!S.att].join(); if (sig !== hw.sig) { const was = hw.sig.split(','); hw.sig = sig; if (B && !S.att && (was[3] === '-1' || was[5] === 'true')) SND.play('accord'); else if (A.at >= 0 && +was[0] !== A.at) SND.play('pick'); view(); }
   tags(S.ph === 'lobby' && !hw.sas);
 }
-const mode = i => { const k = PORTES[i].k; if (role !== 'host' || S.set.mode === k) return; S.set.mode = k; loc.set('gd-set', S.set); };
+const mode = i => { const k = PORTES[i].k; if (role !== 'host' || S.set.mode === k || clos(i)) return; S.set.mode = k; loc.set('gd-set', S.set); };
 
 /* ---------- qui joue avec qui ---------- */
 // Devant une porte télé, les duos se forment tout seuls : le premier arrivé arbitre, le deuxième le rejoint. Dès que l'un des deux s'éloigne, chacun redevient libre.
@@ -1033,7 +1034,7 @@ const muets = new Map(), duels = {}; // muets : qui n'a pas répondu, et jusqu'�
 const partie = () => { // ma partie, avec personne en face pour l'instant
   const set = { mode: 'map', lv: 1, len: 1, packs: [0, 1, 2, 3], bp: [0, 1, 2, 3], jok: true, stop: true, rap: true, pub: true, ...(loc.get('gd-set') || {}) };
   if (!(set.pk >= 2)) { set.packs = [...new Set([...(set.packs || []), 4, 5])].filter(i => PACKS[i]).sort(); set.pk = 2; } // les nouvelles familles de catégories sont cochées d'office la première fois
-  if (!Object.hasOwn(MODES, set.mode)) set.mode = 'map';
+  if (!Object.hasOwn(MODES, set.mode) || travaux(set.mode) === 1) set.mode = 'map';
   return { ver: VER, id: rid(), rev: 0, st: 1, ph: 'lobby', dl: 0, pause: null, now: Date.now(), set, pl: [{ pid, name, av, lk }, null], wins: [0, 0], bot: false };
 };
 function seul(mot) { // je redeviens libre, sans bouger de ma place
@@ -1044,7 +1045,7 @@ function auCouloir(mot, i = S?.door ?? -1, ou) { // retour au couloir, devant la
   S = partie(); if (PORTES[i]) S.door = i; if (ou) S.ou = ou; hold = 0; direct(); delete S.ou; pub(); if (mot) toast(mot); scrollTo(0, 0);
 }
 function paire() {
-  const A = hw.moi, now = Date.now(), tele = A.at >= 0 && !grand(A.at) && !dress;
+  const A = hw.moi, now = Date.now(), tele = A.at >= 0 && !grand(A.at) && !clos(A.at) && !dress;
   if (role === 'guest') { // je suis arrivé en deuxième : la partie est chez l'autre
     const P = peerOf(host), h = P?.presence?.h, moi = h?.pl?.[1]?.pid === pid, o = autres().find(q => q.pid === host);
     if (!tele || !P || !o || o.at !== A.at) return seul(); if (S.att ? !moi && (h?.pl?.[1] || now - joined > 3500) : !moi) { muets.set(host, now + (S.att ? 9e3 : 0)); seul(); } return;
@@ -1064,7 +1065,7 @@ function paire() {
 }
 const reste = () => S.bot || (role === 'host' ? !!guestPeer() : peerOf(host)?.presence?.h?.pl?.[1]?.pid === pid); // l'autre joueur est-il encore dans la partie ?
 function entrer(i) { // une porte de grand jeu : elle s'ouvre, on passe, le rideau tombe et le jeu se charge
-  const j = grand(i); if (!j || hw.sas) return; const A = hw.moi; A.go = 1; hw.sas = { i, t: performance.now() }; SND.play('door'); tags(false); hallTick(); view(); setTimeout(() => { if (hw?.sas) window.SALLE?.aller(j.id); }, jump() ? 60 : 900);
+  const j = grand(i); if (!j || hw.sas || clos(i)) return; const A = hw.moi; A.go = 1; hw.sas = { i, t: performance.now() }; SND.play('door'); tags(false); hallTick(); view(); setTimeout(() => { if (hw?.sas) window.SALLE?.aller(j.id); }, jump() ? 60 : 900);
   setTimeout(() => { if (hw?.sas) { hw.sas = null; hw.moi.go = 0; hw.moi.de = null; view(); } }, 9000); // si la salle n'a pas pu l'ouvrir
 }
 
@@ -1207,7 +1208,7 @@ const cheque = n => `<div class="chq"><div class="c1"><b>Banque du Sommet</b><sp
 const V = {
   home() { // la loge : pseudo, perso et tenue, puis direction le couloir
     const inr = !!role, la = salon(), va = inr ? null : grand(porteDe(window.SALLE?.attendu));
-    const old = inr ? null : [loc.get('gd2-host'), loc.get('gd2-guest')].filter(o => o?.S && Date.now() - o.t < 4 * 36e5 && !['lobby', 'entre', 'end'].includes(o.S.ph) && Object.hasOwn(MODES, o.S.set?.mode) && !peerOf(o.pid) && (o.role === 'host' ? o.S.bot || peerOf(o.S.pl?.[1]?.pid) : peerOf(o.host))).sort((a, b) => b.t - a.t)[0];
+    const old = inr ? null : [loc.get('gd2-host'), loc.get('gd2-guest')].filter(o => o?.S && Date.now() - o.t < 4 * 36e5 && !['lobby', 'entre', 'end'].includes(o.S.ph) && Object.hasOwn(MODES, o.S.set?.mode) && travaux(o.S.set.mode) !== 1 && !peerOf(o.pid) && (o.role === 'host' ? o.S.bot || peerOf(o.S.pl?.[1]?.pid) : peerOf(o.host))).sort((a, b) => b.t - a.t)[0];
     const net = conn === 'off' ? '<div class="foot"><p class="no" style="flex:1 1 240px">Impossible de joindre les autres pour l’instant. Tu peux quand même jouer en solo.</p><button id="re" data-a="reessaie">Réessayer</button></div>' : '';
     const P = loc.get('gd-pal') || {}, pal = Object.entries(P).filter(([k]) => k[0] === '_').sort((a, b) => sum(b[1]) - sum(a[1])).slice(0, 4);
     const [rn, L, on] = RAYONS[tab], cell = (n, i) => `<button id="g${i}" data-a="wear" data-v="${i}" aria-pressed="${on() === i}" aria-label="${n}" title="${n}" ${tab === 4 ? `style="--t:${TEINTES[i][1]}"` : ''}>${tab === 5 ? n : tab === 4 ? '<i></i>' : SET.ok ? img(tab ? av : i, tab ? [lk[0], tab === 1 ? i : 0, tab === 2 ? i : 0, tab === 3 ? i : 0] : [0, 0, 0, 0]) : n}</button>`;
@@ -1224,31 +1225,37 @@ ${pal.length ? `<details><summary>Ton palmarès des jeux télé</summary><ul cla
   },
   lobby() { // le couloir : une barre pour marcher, puis le panneau de la porte devant laquelle on est
     const A = hw?.moi || marcheur(0, 0), m = me(), o = 1 - m, i = A.at, D = PORTES[i], al = !!hw?.al, G = autres().filter(q => !q.lo && q.ent < 0), la = salon(), dedans = n => grand(n) ? la.filter(g => g.lieu === PORTES[n].k) : la.filter(g => g.lieu === 'plateau' && g.quoi === nomP(n)), devant = n => G.filter(q => q.at === n);
-    const two = !!S.pl[1] && !S.att, key = JSON.stringify([i, al, role, !!S.att, two, A.go, goOf(o), hw?.sas?.i, S.set, S.pl, S.wins, SET.ok, conn, autres().map(q => [q.nom, q.av, q.lk, q.at, q.go, q.lo, q.ent, q.libre]), la.map(g => [g.nom, g.av, g.lk, g.lieu, g.quoi])]);
+    const two = !!S.pl[1] && !S.att, key = JSON.stringify([PORTES.map(d => travaux(d.k)), i, al, role, !!S.att, two, A.go, goOf(o), hw?.sas?.i, S.set, S.pl, S.wins, SET.ok, conn, autres().map(q => [q.nom, q.av, q.lk, q.at, q.go, q.lo, q.ent, q.libre]), la.map(g => [g.nom, g.av, g.lk, g.lieu, g.quoi])]);
     const portes = cls => { // les portes de l'aile où l'on est, et un chemin vers l'autre
-      const P = PORTES.map((d, n) => { if (!!grand(n) !== al) return ''; const L = [...devant(n), ...dedans(n)]; return `<button id="d-${d.k}" data-a="door" data-v="${n}" style="--t:${d.c};--u:${d.d}" class="${i === n ? 'ici' : ''}" aria-label="${esc(nomP(n))}${L.length ? ` : ${L.map(q => esc(q.nom || 'Quelqu’un')).join(', ')}` : ''}">${icP(n)}<b>${esc(nomP(n))}</b>${tetes(L, i === n)}</button>`; }).join('');
+      const P = PORTES.map((d, n) => { if (!!grand(n) !== al) return ''; const L = [...devant(n), ...dedans(n)]; return `<button id="d-${d.k}" data-a="door" data-v="${n}" style="--t:${d.c};--u:${d.d}" class="${i === n ? 'ici' : ''}${['', ' clos', ' chan'][travaux(d.k)]}" aria-label="${esc(nomP(n))}${travaux(d.k) ? ', en travaux' : ''}${L.length ? ` : ${L.map(q => esc(q.nom || 'Quelqu’un')).join(', ')}` : ''}">${icP(n)}<b>${esc(nomP(n))}</b>${tetes(L, i === n)}</button>`; }).join('');
       const L = PORTES.flatMap((d, n) => !!grand(n) === al ? [] : [...devant(n), ...dedans(n)]), lien = `<button id="d-cote" class="cote" data-a="aile" data-v="${al ? 0 : 1}" aria-label="${al ? 'Aller aux jeux télé' : 'Aller aux grands jeux'}">${ic(al ? I.back : I.avant)}<b>${al ? 'Jeux télé' : 'Grands jeux'}</b>${tetes(L)}</button>`;
       return `<div class="portes ${cls}${al ? ' al' : ''}" role="group" aria-label="${al ? 'Les grands jeux' : 'Les jeux télé'}">${al ? lien + P : P + lien}</div>`; };
     const inv = conn === 'ok' ? '<button id="inv" data-a="inviter">Inviter</button>' : conn === 'off' ? '<button id="re" data-a="reessaie">Se reconnecter</button>' : '', neu = V.lobby.i !== i;
     if (!D) return [key, () => { V.lobby.i = -1; let t, b = '';
-      const s = G.find(q => q.at >= 0 && !grand(q.at) && q.libre && devant(q.at).length === 1), g = la.find(q => grand(porteDe(q.lieu)));
+      const s = G.find(q => q.at >= 0 && !grand(q.at) && !clos(q.at) && q.libre && devant(q.at).length === 1), g = la.find(q => grand(porteDe(q.lieu)) && !clos(porteDe(q.lieu)));
       if (s) { t = `<b>${esc(s.nom)}</b> attend quelqu’un devant <b>${esc(nomP(s.at))}</b>.`; b = `<button class="go" id="suivre" data-a="door" data-v="${s.at}">Jouer avec ${esc(s.nom)}</button>`; }
       else if (g) { const n = porteDe(g.lieu), L = dedans(n); t = `${noms(L)} ${L.length > 1 ? 'sont' : 'est'} dans <b>${esc(grand(n).t)}</b>.`; b = `<button class="go" id="suivre" data-a="file" data-v="${n}">Rejoindre</button>`; }
       else if (!la.length) t = conn === 'off' ? 'Hors ligne pour l’instant : contre L’Ordi et en solo, tout reste ouvert.' : 'Choisis une porte. Tes potes te rejoignent ici avec ton lien.';
       else t = al ? 'Un grand jeu derrière chaque porte. Entrez à plusieurs : vous vous retrouvez à l’intérieur.' : 'Les jeux télé se jouent à deux : mettez-vous devant la même porte.';
       return `<div class="barre">${portes('')}<div class="foot"><div class="txts"><p>${t}</p><p class="hint keys">${matchMedia('(pointer: coarse)').matches ? 'Touche une porte, ou le sol pour te promener.' : 'Flèches ou clic pour marcher, barre d’espace pour danser.'}</p></div><div class="row">${b || (la.length ? '' : inv)}<button id="danser" data-a="danse">Danser</button><button id="dress" data-a="dress">Changer de tenue</button></div></div></div>`; }];
-    const J = grand(i); if (J) return [key, () => { V.lobby.i = i; const L = dedans(i), B = devant(i); // un grand jeu : qui y est déjà, et on entre
+    const J = grand(i), chan = travaux(D.k) === 2 ? '<p class="trav">En travaux : la porte est fermée pour les autres, et ouverte pour toi.</p>' : '';
+    if (clos(i)) return [key, () => { V.lobby.i = i; const L = dedans(i); return `<div class="porte gj ferme ${neu ? 'neu' : ''}" style="--t:${D.c};--u:${D.d}">${portes('mini')}
+<div class="cap"><div class="ti">${icP(i)}<h2>${esc(J ? J.t : MODES[D.k].n)}</h2></div><button id="reculer" data-a="reculer">Reculer</button></div>
+${J ? `<div class="aff"><img src="../commun/vignettes/${J.id}.webp" alt="" onerror="this.parentNode.remove()"></div>` : ''}
+<div class="trav" id="travaux">${ic(I.trav)}<p><b>En travaux</b>${J ? 'Ce jeu revient bientôt' : 'Cette émission revient bientôt'}, encore mieux qu’avant.</p></div>
+<p class="phr">${esc(J ? J.s + '.' : MODES[D.k].d)}</p>${L.length ? `<div class="la">${tetes(L)}<p>${noms(L)} ${L.length > 1 ? 'font' : 'fait'} des essais à l’intérieur.</p></div>` : ''}</div>`; }];
+    if (J) return [key, () => { V.lobby.i = i; const L = dedans(i), B = devant(i); // un grand jeu : qui y est déjà, et on entre
       return `<div class="porte gj ${neu ? 'neu' : ''}" style="--t:${D.c};--u:${D.d}">${portes('mini')}
 <div class="cap"><div class="ti">${icP(i)}<h2>${esc(J.t)}</h2></div><button id="reculer" data-a="reculer">Reculer</button></div>
 <div class="aff"><img src="../commun/vignettes/${J.id}.webp" alt="" onerror="this.parentNode.remove()"></div>
-<p class="phr">${esc(J.s)}. <b>${esc(J.n)}</b></p>
+<p class="phr">${esc(J.s)}. <b>${esc(J.n)}</b></p>${chan}
 ${L.length ? `<div class="la">${tetes(L)}<p>${noms(L)} ${L.length > 1 ? 'sont' : 'est'} à l’intérieur.</p></div>` : ''}${B.length ? `<div class="la">${tetes(B)}<p>${noms(B)} ${B.length > 1 ? 'sont' : 'est'} devant la porte avec toi${L.length ? '' : ' : entrez ensemble, vous vous retrouvez à l’intérieur'}.</p></div>` : ''}
 <div class="row acts"><button class="go" id="entrer" data-a="entrer" data-v="${i}" ${hw?.sas ? 'disabled' : ''}>${hw?.sas ? 'La porte s’ouvre…' : 'Entrer'}</button>${inv}</div></div>`; }];
-    const s = { ...S.set, mode: D.k }, d = role === 'guest', top = s.mode === 'top', soir = s.mode === 'soir', M = MODES[D.k], hint = t => `<p class="hint" style="font-size:14px;margin-top:6px">${t}</p>`, no = esc(S.pl[o]?.name || ''), E = devant(i).filter(q => q.pid !== S.pl[o]?.pid), duo = !two && !S.att && E.filter(q => !q.libre).length > 1 ? E.filter(q => !q.libre) : null; // duo : deux autres personnes jouent déjà ensemble devant cette porte
+    const s = { ...S.set, mode: D.k }, d = role === 'guest', top = s.mode === 'top', soir = s.mode === 'soir', M = MODES[D.k], hint = t => `<p class="hint" style="font-size:14px;margin-top:6px">${t}</p>`, no = esc(S.pl[o]?.name || ''), E = devant(i).filter(q => !q.hors && q.pid !== S.pl[o]?.pid), duo = !two && !S.att && E.filter(q => !q.libre).length > 1 ? E.filter(q => !q.libre) : null; // duo : deux autres personnes jouent déjà ensemble devant cette porte
     const fs = (t, x, y = '') => `<fieldset><legend>${t}</legend><div class="opts">${x}</div>${y}</fieldset>`, yn = (on, a) => opt(on, a, 1, 'Avec', d) + opt(!on, a, 0, 'Sans', d);
     const F = { // chaque réglage, une seule fois : les modes et la soirée piochent dedans
       th: () => fs(soir ? 'Thèmes de La Mise' : 'Thèmes', BPACKS.map((p, i) => opt((s.bp || [0, 1, 2, 3]).includes(i), 'bp', i, `${p.n} <small>(${BETS.filter(t => t.p === i).length})</small>`, d)).join('')),
-      lv: () => fs(soir ? 'Difficulté de La Carte et de la finale' : 'Difficulté', LV.map((l, i) => opt(s.lv === i, 'lv', i, l, d)).join('')),
+      lv: () => fs(soir ? 'Difficulté de La Case et de la finale' : 'Difficulté', LV.map((l, i) => opt(s.lv === i, 'lv', i, l, d)).join('')),
       len: () => fs('Durée', LEN.map((l, i) => opt(s.len === i, 'len', i, `${l} <small>(${soir ? SL.min[i] : s.mode === 'bet' ? GOAL[i] + ' points' : top ? LAD[i].length + ' questions' : s.mode === 'map' ? TURNS[i] + ' tours' : ROUNDS[i] + ' manches'})</small>`, d)).join('')),
       par: () => fs(soir ? 'Paris dans La Mise' : 'Paris pendant le tour de l’autre', yn(s.par !== false, 'parr')),
       cat: () => fs(soir ? 'Bac barré : catégories' : 'Catégories', PACKS.map((p, i) => opt(s.packs.includes(i), 'packs', i, `${p.n} <small>(${p.l.length})</small>`, d)).join('')),
@@ -1261,10 +1268,10 @@ ${L.length ? `<div class="la">${tetes(L)}<p>${noms(L)} ${L.length > 1 ? 'sont' :
       : top ? F.len() + F.jok() + F.rap() + F.pub() : F.lv() + F.len() + F.jok();
     const li = (p, on, t) => `<li class="${on ? 'on' : 'la'}" style="--c:${COL[p]}">${face(p)}<div><b>${p === m ? 'Toi' : no}</b><small>${t}</small></div></li>`, ordi = D.k !== 'bac', L = dedans(i);
     return [key, () => { V.lobby.i = i; return `<div class="porte ${neu ? 'neu' : ''}" style="--t:${D.c};--u:${D.d}">${portes('mini')}
-<div class="cap"><div class="ti">${M.i}<h2>${esc(M.n)}</h2></div><button id="reculer" data-a="reculer">Reculer</button></div><p>${M.d}</p>
+<div class="cap"><div class="ti">${M.i}<h2>${esc(M.n)}</h2></div><button id="reculer" data-a="reculer">Reculer</button></div><p>${M.d}</p>${chan && (two || S.att) ? chan : ''}
 ${two || S.att ? `<ul class="qui">${li(m, A.go, A.go ? 'C’est quand tu veux !' : 'Devant la porte')}${li(o, goOf(o), S.att ? 'On vous met ensemble…' : goOf(o) ? 'C’est quand tu veux !' : 'Devant la porte')}</ul>
 <button class="${A.go ? 'att' : 'go'}" id="launch" data-a="launch" ${two ? '' : 'disabled'}>${S.att ? 'Un instant…' : A.go ? goOf(o) ? 'On entre…' : `On attend ${no}` : goOf(o) ? `${no} n’attend que toi : entrer !` : 'Entrer sur le plateau'}</button>`
-  : `<div class="nego"><p>${duo ? `${noms(duo)} vont jouer ici. Dès que quelqu’un d’autre arrive, vous formez votre propre duel.` : G.length ? `${noms(G)} ${G.length > 1 ? 'sont' : 'est'} dans le couloir. ${G.length > 1 ? 'Le premier qui se met ici joue avec toi.' : 'Dès que vous êtes ici tous les deux, vous jouez ensemble.'}` : 'Ce jeu se joue à deux : la première personne qui se met devant cette porte joue avec toi.'}</p><div class="row">${G.length ? '<button id="ici" data-a="react" data-v="6">Par ici !</button>' : inv}${ordi ? '<button class="go" id="ordi" data-a="ordi">Jouer contre L’Ordi</button>' : ''}</div>${ordi ? '' : '<p class="hint">Contre L’Ordi, essaie une autre porte : le Bac barré a besoin de quelqu’un pour discuter les réponses.</p>'}</div>`}
+  : `<div class="nego${chan ? ' chan' : ''}"><p>${chan ? 'En travaux : la porte est fermée pour les autres. Teste avec L’Ordi, ou avec quelqu’un qui a aussi l’accès admin.' : duo ? `${noms(duo)} vont jouer ici. Dès que quelqu’un d’autre arrive, vous formez votre propre duel.` : G.length ? `${noms(G)} ${G.length > 1 ? 'sont' : 'est'} dans le couloir. ${G.length > 1 ? 'Le premier qui se met ici joue avec toi.' : 'Dès que vous êtes ici tous les deux, vous jouez ensemble.'}` : 'Ce jeu se joue à deux : la première personne qui se met devant cette porte joue avec toi.'}</p><div class="row">${G.length ? '<button id="ici" data-a="react" data-v="6">Par ici !</button>' : inv}${ordi ? '<button class="go" id="ordi" data-a="ordi">Jouer contre L’Ordi</button>' : ''}</div>${ordi ? '' : '<p class="hint">Contre L’Ordi, essaie une autre porte : le Bac barré a besoin de quelqu’un pour discuter les réponses.</p>'}</div>`}
 ${L.length ? `<div class="la">${tetes(L)}<p>${noms(L)} ${L.length > 1 ? 'y jouent' : 'y joue'} en ce moment.</p></div>` : ''}
 ${two && !top && S.wins[0] + S.wins[1] ? `<p class="hint"><b>Parties gagnées :</b> toi ${S.wins[m] | 0}, ${no} ${S.wins[o] | 0}</p>` : ''}
 <div class="regs">${d ? `<p class="hint">Les réglages se font chez ${no}.</p>` : ''}${opts()}</div>
@@ -1273,7 +1280,7 @@ ${two && !top && S.wins[0] + S.wins[1] ? `<p class="hint"><b>Parties gagnées :<
   entre() { const d = PORTES[S.door] || PORTES[2], M = MODES[d.k]; return ['', () => `<div class="thm" style="--t:${d.c}">${M.i}<b>${esc(M.n)}</b></div>`]; },
   intro() {
     const g = S.g, k = cm(), M = MI(k), fin = k === 'fer', ep = !!g && g.k >= 0;
-    let R = M.r, sub = 'Les règles en trois points'; if (S.g && !ep) { sub = 'Voici comment se passe la soirée'; if (g.n < 3) R = [['wheel', 'Deux épreuves : La Carte et La Mise. La roue décide de l’ordre.'], ['star', 'La première rapporte 1 étoile, la deuxième 2. En cas d’égalité, chacun prend les étoiles.'], R[2]]; }
+    let R = M.r, sub = 'Les règles en trois points'; if (S.g && !ep) { sub = 'Voici comment se passe la soirée'; if (g.n < 3) R = [['wheel', 'Deux épreuves : La Case et La Mise. La roue décide de l’ordre.'], ['star', 'La première rapporte 1 étoile, la deuxième 2. En cas d’égalité, chacun prend les étoiles.'], R[2]]; }
     if (ep && !fin) { const N = SL[k][S.set.len]; sub = `Épreuve ${g.k + 1} sur ${g.n | 0} · ${etl(g.k + 1)} en jeu`; R = k === 'map' ? [...R.slice(0, 2), ['cup', `${N} tours en tout. Une case vaut 1 point, et les deux cases d’un même thème font une paire : 1 point de plus.`]] : k === 'bet' ? [...R.slice(0, 2), ['cup', `Le premier à ${N} points gagne, mais l’autre a toujours droit à un dernier tour pour le dépasser.`]] : [...R.slice(0, 2), ['cup', `Réponse unique\u00a0: 2 points. Identique\u00a0: 1 point. ${N < 2 ? 'Une seule manche : tout se joue là.' : N < 3 ? 'Deux manches, et les points départagent en cas d’égalité.' : 'La dernière manche compte double.'}`]]; }
     if (fin) sub = `Finale · ${S.q.N | 0} questions maximum, ${S.q.G | 0} crans`;
     return [JSON.stringify([inp.ready, oi().ready]), () => `${cap(esc(M.n), sub, ep ? evBar() : '')}${fin ? rope(S.q.a0) + `<p class="hint" style="text-align:center">${S.q.a0 ? `${Math.max(...g.st) | 0} étoile${Math.max(...g.st) > 1 ? 's' : ''} à ${Math.min(...g.st) | 0}\u00a0: ${(S.q.a0 > 0 ? 0 : 1) === me() ? 'tu pars' : esc(nm(1 - me())) + ' part'} avec ${crs(Math.abs(S.q.a0))} d’avance.` : 'Autant d’étoiles des deux côtés : le curseur part du centre.'}</p>` : ''}<ul class="rules">${R.map(([i, t], k) => `<li style="--k:${k}">${ic(I[i])}<span>${t}</span></li>`).join('')}</ul><div class="foot">${oready()}${readyBtn('C’est parti')}</div>`];
@@ -1308,7 +1315,7 @@ ${tr ? `<ul class="tro one"><li style="--k:0;--c:${COL[tr[0]]}">${face(tr[0])}<d
     const sub = q.ext ? 'Prolongation : cette question peut tout décider.' : `Encore ${q.left | 0} tour${q.left > 1 ? 's' : ''}. ${my ? 'Deux cases du même thème font une paire : 1 point de plus.' : 'Prépare-toi à défendre.'}`, D = [0, 1].map(p => duos(own, q.bt, p));
     return [JSON.stringify([inp.pick, inp.j]), () => cap(ttl, sub, my ? jokers() : '') + `<div class="map ${my ? '' : 'wait'}">${q.bt.map((x, c) => { const w = own[c], lk = q.lk[c]; return `<button id="t${c}" data-a="pick" data-v="${c}" style="--k:${c};--t:${TH[x]?.c};--c:${COL[w] || ''}" class="${w < 0 ? '' : w === me() ? 'mine' : 'his'} ${inp.pick === c ? 'picked' : ''} ${w >= 0 && D[w].includes(x) ? 'duo' : ''}" ${my && inp.pick === undefined && canHit(c) ? '' : 'disabled'}>${TH[x]?.i}<span>${TH[x]?.n}</span>${w >= 0 ? `<span class="tag" aria-label="à ${esc(nm(w))}">${SET.ok ? face(w) : ''}</span>` : ''}${lk ? `<span class="lk" aria-label="verrouillée">${ic(I.lock)}</span>` : ''}${w >= 0 && D[w].includes(x) ? '<span class="du">Paire +1</span>' : ''}</button>`; }).join('')}</div>`];
   },
-  theme() { // La Carte : la case attaquée et son thème, annoncés avant la question
+  theme() { // La Case : la case attaquée et son thème, annoncés avant la question
     const q = S.q, t = TH[q.th], p = q.turn, m = me(); if (q.kind === 'fer') return ['', () => `${cap(q.n > q.N ? 'Mort subite' : `Question ${q.n | 0} sur ${q.N | 0}`, q.n > q.N ? 'Le curseur est au centre : le premier à tirer gagne la soirée.' : q.x2 ? 'Tout compte double jusqu’à la fin.' : '')}${rope(q.pos)}<div class="thm" style="--t:${t.c}">${t.i}<b>${esc(t.n)}</b><span>${q.x2 ? '<b class="x2">×2</b> ' : ''}Vous répondez en même temps</span></div>`];
     const w = q.own[q.cell];
     return ['', () => `${cap(p === m ? 'Tu attaques !' : `${esc(nm(p))} attaque !`, w < 0 ? 'Une case libre est en jeu.' : w === m ? 'C’est ta case : défends-la.' : `La case de ${esc(nm(w))} est en jeu.`)}<div class="thm" style="--t:${t.c}">${t.i}<b>${esc(t.n)}</b><span>La question arrive…</span></div>`];
@@ -1526,7 +1533,7 @@ function small() { // ce qui bouge sans tout redessiner
 
 /* ---------- actions ---------- */
 function resume(p) { // la page a été rechargée, ou on revient à une partie laissée en plan
-  if (['lobby', 'entre'].includes(p.S?.ph) || (p.S && !Object.hasOwn(MODES, p.S.set?.mode))) return auCouloir('', -1, Array.isArray(p.ou) && p.ou.every(Number.isFinite) ? [lx(p.ou[0]), lz(p.ou[1])] : undefined);
+  if (['lobby', 'entre'].includes(p.S?.ph) || (p.S && (!Object.hasOwn(MODES, p.S.set?.mode) || travaux(p.S.set.mode) === 1))) return auCouloir('', -1, Array.isArray(p.ou) && p.ou.every(Number.isFinite) ? [lx(p.ou[0]), lz(p.ou[1])] : undefined);
   if (p.S) p.S.pl?.forEach((x, i) => { if (x) { x.lk = x.lk ? okLk(x.lk) : [i, 0, 0, 0, 0]; x.av = okAv(x.av); } });
   role = p.role; pid = p.pid; host = p.host; S = p.S; inp = p.inp || { st: -1 }; mine = p.mine; priv = p.priv || {}; log = p.log || []; offset = null; joined = Date.now(); gone = 0; emoSeen = undefined; hw = null; dress = false;
   if (role === 'host') { if (S.pause == null) S.pause = S.dl ? Math.max(5000, S.dl - Date.now()) : 0; direct(true); pub(); }
@@ -1558,7 +1565,7 @@ const A = {
     $('sp').hidden = true;
   },
   vox() { voice = !voice; loc.set('gd-voix', voice); if (voice) speak('Bonsoir, et bienvenue au Grand Duel !'); else hush(); view(); },
-  help() { const d = $('rules'); d.innerHTML = `<div class="foot" style="margin-bottom:14px"><h2>Les règles</h2><button data-a="shut">Fermer</button></div>` + [MODES.soir, FER, ...Object.values(MODES).slice(1)].map((m, n) => `${n ? '' : '<section><h3>La loge et le couloir</h3><p>Dans ta <b>loge</b>, choisis ton pseudo, ton perso, sa tenue et sa danse de victoire. Fais glisser ton perso pour le voir sous tous les angles. Ensuite, direction le <b>couloir</b> : chaque porte mène à un jeu. Marchez avec les flèches, un clic ou le doigt. À gauche, les <b>jeux télé</b> du Grand Duel se jouent à deux : mettez-vous devant la même porte, et quand vous êtes prêts, elle s’ouvre. Les réglages du jeu se font devant sa porte. À droite, derrière chaque porte des <b>grands jeux</b>, un jeu entier : entrez, et vous vous retrouvez à l’intérieur. La petite porte, au bord de l’écran, ramène toujours au couloir.</p></section>'}<section><h3>${m === FER ? 'La finale de la soirée\u00a0: ' : ''}${m.n}</h3><ul class="rules">${m.r.map(([i, t]) => `<li>${ic(I[i])}<span>${t}</span></li>`).join('')}</ul></section>`).join('') + `<section><h3>Les jokers des duels</h3><p>Un de chaque par partie. <b>Indice</b> montre la première lettre et la longueur. <b>Coup double</b> ajoute une case sur La Carte et double les points dans La Mise. Sur La Carte, <b>Verrou</b> rend la case gagnée imprenable. Dans La Mise, <b>Seconde chance</b> te fait rejouer aussitôt si tu rates.</p></section><section><h3>Les paires et les paris</h3><p>Sur <b>La Carte</b>, chaque thème a deux cases : tenir les deux fait une paire, qui rapporte 1 point de plus tant que tu la gardes. Dans <b>La Mise</b>, pendant que l’autre réfléchit, parie : « Ça passe » ou « Ça casse ». Si tu vois juste, tu marques 1 point. Il n’y a pas de pari sur la toute dernière réponse d’une partie, et ils se coupent dans les réglages.</p></section><section><h3>Au clavier</h3><p><b>Entrée</b> pour continuer, les <b>flèches</b> pour marcher dans le couloir et la <b>barre d’espace</b> pour y danser, les chiffres <b>1 à 9</b> et <b>0</b> pour viser un niveau dans La Mise, et <b>A, B, C, D</b> pour choisir une réponse au Sommet.</p></section><section><h3>Les jokers du Sommet</h3><p>Ils sont à l’équipe, une fois chacun. <b>Moitié-moitié</b> retire deux mauvaises réponses. <b>Avis du public</b> montre le vote de la salle, moins fiable quand la question se corse. <b>Changer de question</b> en apporte une autre du même niveau. <b>Appel à mamie</b> : le présentateur lui lit la question au téléphone, et elle a trente secondes pour donner son avis… qui n’est pas toujours le bon.</p></section><section><h3>Le déroulé du Sommet</h3><p>La <b>question de rapidité</b> décide qui prend le fauteuil en premier : quatre réponses à toucher dans le bon ordre, le plus vite possible. Ensuite, plus vous montez, plus le présentateur fait durer le « dernier mot », et il peut même lancer la pub avant la réponse. Les deux se coupent dans les réglages de la partie.</p></section><section><h3>Une réponse refusée à tort ?</h3><p>Les fautes de frappe passent. Si le jeu refuse une bonne réponse, ton adversaire peut l’accepter quand même.</p></section>`; d.showModal?.(); },
+  help() { const d = $('rules'); d.innerHTML = `<div class="foot" style="margin-bottom:14px"><h2>Les règles</h2><button data-a="shut">Fermer</button></div>` + [...(travaux('soir') === 1 ? [] : [MODES.soir, FER]), ...Object.values(MODES).slice(1)].map((m, n) => `${n ? '' : '<section><h3>La loge et le couloir</h3><p>Dans ta <b>loge</b>, choisis ton pseudo, ton perso, sa tenue et sa danse de victoire. Fais glisser ton perso pour le voir sous tous les angles. Ensuite, direction le <b>couloir</b> : chaque porte mène à un jeu. Marchez avec les flèches, un clic ou le doigt. À gauche, les <b>jeux télé</b> du Grand Duel se jouent à deux : mettez-vous devant la même porte, et quand vous êtes prêts, elle s’ouvre. Les réglages du jeu se font devant sa porte. À droite, derrière chaque porte des <b>grands jeux</b>, un jeu entier : entrez, et vous vous retrouvez à l’intérieur. La petite porte, au bord de l’écran, ramène toujours au couloir.</p></section>'}<section><h3>${m === FER ? 'La finale de la soirée\u00a0: ' : ''}${m.n}</h3><ul class="rules">${m.r.map(([i, t]) => `<li>${ic(I[i])}<span>${t}</span></li>`).join('')}</ul></section>`).join('') + `<section><h3>Les jokers des duels</h3><p>Un de chaque par partie. <b>Indice</b> montre la première lettre et la longueur. Dans La Case, <b>Coup double</b> te donne une case de plus et <b>Verrou</b> rend la case gagnée imprenable. Dans La Mise, <b>Coup double</b> double les points et <b>Seconde chance</b> te fait rejouer aussitôt si tu rates.</p></section><section><h3>Les paires et les paris</h3><p>Dans <b>La Case</b>, chaque thème a deux cases : tenir les deux fait une paire, qui rapporte 1 point de plus tant que tu la gardes. Dans <b>La Mise</b>, pendant que l’autre réfléchit, parie : « Ça passe » ou « Ça casse ». Si tu vois juste, tu marques 1 point. Il n’y a pas de pari sur la toute dernière réponse d’une partie, et ils se coupent dans les réglages.</p></section><section><h3>Au clavier</h3><p><b>Entrée</b> pour continuer, les <b>flèches</b> pour marcher dans le couloir et la <b>barre d’espace</b> pour y danser, les chiffres <b>1 à 9</b> et <b>0</b> pour viser un niveau dans La Mise, et <b>A, B, C, D</b> pour choisir une réponse au Sommet.</p></section><section><h3>Les jokers du Sommet</h3><p>Ils sont à l’équipe, une fois chacun. <b>Moitié-moitié</b> retire deux mauvaises réponses. <b>Avis du public</b> montre le vote de la salle, moins fiable quand la question se corse. <b>Changer de question</b> en apporte une autre du même niveau. <b>Appel à mamie</b> : le présentateur lui lit la question au téléphone, et elle a trente secondes pour donner son avis… qui n’est pas toujours le bon.</p></section><section><h3>Le déroulé du Sommet</h3><p>La <b>question de rapidité</b> décide qui prend le fauteuil en premier : quatre réponses à toucher dans le bon ordre, le plus vite possible. Ensuite, plus vous montez, plus le présentateur fait durer le « dernier mot », et il peut même lancer la pub avant la réponse. Les deux se coupent dans les réglages de la partie.</p></section><section><h3>Une réponse refusée à tort ?</h3><p>Les fautes de frappe passent. Si le jeu refuse une bonne réponse, ton adversaire peut l’accepter quand même.</p></section>`; d.showModal?.(); },
   shut() { $('rules').close(); },
   emo() { $('sp').hidden = true; const e = $('em'); e.innerHTML = EMO.map(([t], k) => [t, k]).filter(([, k]) => inHall() ? k > 5 || k === 1 : k < 6).map(([t, k]) => `<button data-a="react" data-v="${k}">${t}</button>`).join(''); e.hidden = !e.hidden; $('emo').setAttribute('aria-expanded', !e.hidden); },
   react(v) { $('em').hidden = true; if (!EMO[v]) return; emo = { k: +v, n: Date.now() }; bubble(0, +v); send(); },
@@ -1586,7 +1593,7 @@ const A = {
   danse() { const x = hw?.moi; if (!x || S.ph !== 'lobby' || dress || hw.sas || x.v) return; x.dn++; hallTick(); },
   entrer(v) { if (inHall() && S.ph === 'lobby' && !dress) entrer(v === undefined ? hw.moi.at : +v); },
   ordi() { // seul devant une porte télé : L'Ordi tombe du ciel sur le rond d'à côté
-    const x = hw?.moi; if (!inHall() || S.ph !== 'lobby' || dress || !(x.at >= 0) || grand(x.at) || PORTES[x.at].k === 'bac' || S.pl[1] || S.att) return;
+    const x = hw?.moi; if (!inHall() || S.ph !== 'lobby' || dress || !(x.at >= 0) || grand(x.at) || clos(x.at) || PORTES[x.at].k === 'bac' || S.pl[1] || S.att) return;
     S.bot = true; S.pl[1] = { pid: 'bot', name: 'L’Ordi', av: av === 1 ? 2 : 1, lk: [teinteLibre(1, lk[0]), 0, 0, 0, Math.floor(Math.random() * DANSES.length)] }; S.wins = [...(duels['L’Ordi'] || [0, 0])]; mode(x.at); S.set.mode = PORTES[x.at].k; S.door = x.at; hw.ordi = null; SND.play('buzz'); step('entre', T.entre + 1000);
   },
   resume(v) { const p = loc.get('gd2-' + v); if (p) resume(p); },

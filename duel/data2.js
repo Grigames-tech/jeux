@@ -1,4 +1,4 @@
-// Questions en plus pour La Carte et la finale : même format que data.js, cinquante de plus par thème et par niveau.
+// Questions en plus pour La Case et la finale : même format que data.js, cinquante de plus par thème et par niveau.
 // Elles s'ajoutent à la fin de chaque liste, pour que les questions déjà vues restent connues.
 (() => {
 const lire = l => l.trim().split('\n').map(l => { const [q, a, alt] = l.split('|'); return { q, a: a.replace('*', ''), last: a.endsWith('*'), alt: alt ? alt.split(',') : [] }; });

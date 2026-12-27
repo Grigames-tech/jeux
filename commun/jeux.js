@@ -13,3 +13,9 @@
   { id: 'seance', t: 'La dernière séance', de: 'de', s: 'Trois salles d’où il faut sortir', n: '1 à 4 joueurs', c: '#35c8d8', e: '#04292e', d: '#0b5562', p: 'LA DERNIÈRE|SÉANCE', i: 'M3.500 9.500h17V20h-17zM3.500 9.500L5 5l15.500-1.500V9.500M9 4.700L7.500 9.500M14.500 4.100L13 9.500' },
   { id: 'noir', t: '21 dans le noir', de: 'de', s: 'Un duel de cartes sous les ampoules', n: '1 ou 2 joueurs', c: '#f4d9a0', e: '#2c1c04', d: '#4a3818', p: '21 DANS|LE NOIR', y: [30.5, 20], i: 'M12 3c-4 4.500-7.500 7-7.500 10.500a3.800 3.800 0 0 0 6.500 2.700L9.500 20.500h5L13 16.200a3.800 3.800 0 0 0 6.500-2.700C19.500 10 16 7.500 12 3z' }
 ];
+
+/* En travaux : ces portes sont fermées, avec une barrière de chantier devant. Pour rouvrir un jeu, l'enlever de cette ligne.
+   Les jeux télé : soir (La Grande Soirée), map (La Case), bet (La Mise), top (Le Sommet), bac (Bac barré). Les autres : le nom de leur dossier. */
+GD.TRAVAUX = ['soir', 'train', 'seance', 'noir'];
+/* L'accès admin ouvre quand même ces jeux, sur l'appareil où le code a été donné. Ici, seulement l'empreinte du code (en changer : python3 sources/admin.py). */
+GD.ADMIN = { sel: 'cabd005e30fc5f90', tours: 300000, empreinte: 'e021a27e19b5a4120cecba40a6c7c3bbe70a8d5682e60abac75136b0895b606d' };

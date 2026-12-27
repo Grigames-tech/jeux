@@ -11,7 +11,7 @@
 
 | Jeu | Dossier |
 | --- | --- |
-| La loge, le couloir et Le Grand Duel (les cinq jeux télé) : La Grande Soirée, La Carte, La Mise, Le Bac barré, Le Sommet | `duel/` |
+| La loge, le couloir et Le Grand Duel (les cinq jeux télé) : La Grande Soirée, La Case, La Mise, Le Bac barré, Le Sommet | `duel/` |
 | Magnat | `magnat/`, fabriqué à partir de `sources/magnat/` |
 | Sortilège | `sortilege/` |
 | Les Loups de Brumeval | `loups/` |
@@ -21,6 +21,12 @@
 | La dernière séance | `seance/` |
 | 21 dans le noir | `noir/` |
 | Ce que tous partagent : le salon, l'invitation, le menu, la liste des jeux | `index.html` et `commun/` |
+
+## Les jeux en travaux
+
+Un jeu en travaux garde sa porte dans le couloir, mais elle est barrée et personne n'y entre, sauf avec l'accès admin. Une seule ligne décide : `GD.TRAVAUX`, à la fin de `commun/jeux.js`. En enlever un jeu le rouvre à tout le monde.
+
+L'accès admin sert à les essayer quand même. Le code n'est écrit nulle part ici, et ne doit jamais l'être : seule son empreinte est dans `commun/jeux.js`. Si le code est perdu, `python3 sources/admin.py` en fabrique un autre, à donner uniquement dans la conversation.
 
 ## Avant de modifier
 
