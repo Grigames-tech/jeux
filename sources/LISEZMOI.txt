@@ -1,4 +1,4 @@
-LE GRAND DUEL — ce qui sert à le fabriquer
+GRIGAMES (« Le Grand Duel » à l'écran) — ce qui sert à le fabriquer
 
 JOUER
   https://grigames-tech.github.io/jeux/            la loge, le couloir, et un jeu derrière chaque porte

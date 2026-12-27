@@ -1,6 +1,6 @@
-# Le Grand Duel
+# GRIGAMES
 
-Une loge pour te préparer, un couloir, et un jeu derrière chaque porte. Tu envoies un seul lien à tes potes, et vous passez d'un jeu à l'autre ensemble. Sur PC ou sur téléphone, rien à installer.
+Tous les jeux réunis en un seul : **Le Grand Duel**. Une loge pour te préparer, un couloir, et un jeu derrière chaque porte. Tu envoies un seul lien à tes potes, et vous passez d'un jeu à l'autre ensemble. Sur PC ou sur téléphone, rien à installer.
 
 **Jouer → https://grigames-tech.github.io/jeux/**
 
