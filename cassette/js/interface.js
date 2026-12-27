@@ -28,7 +28,7 @@ window.K7 = window.K7 || {};
     tete: (id, cls = 'tete') => el('img', { class: cls, src: UI.images.tetes[id] || '', alt: '', width: 48, height: 48 }),
     couleur: id => (K7.TETES.find(t => t.id === id) || K7.TETES[0]).pull,
     ecran(nom) { document.body.dataset.ecran = nom; document.querySelectorAll('[data-pour]').forEach(e => { e.hidden = !e.dataset.pour.split(' ').includes(nom); }); UI.poignee(); },
-    // La poignée du Grand Duel, au bord gauche, se range quand un panneau passerait dessous
+    // La poignée du menu, au bord gauche, se range quand un panneau passerait dessous
     poignee() { window.SALLE?.poignee?.(![...document.querySelectorAll('.feuille')].some(f => f.getClientRects().length && f.getBoundingClientRect().left < 34)); },
     // place prise par les panneaux, pour que la 3D se cadre dans ce qui reste
     marges(cote, sel) { const e = $(sel); if (!e || e.hidden) return 0; const r = e.getBoundingClientRect(); return cote === 'h' ? r.bottom : cote === 'b' ? innerHeight - r.top : cote === 'd' ? innerWidth - r.left : r.right; },

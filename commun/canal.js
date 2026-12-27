@@ -1,4 +1,4 @@
-/* Le Grand Duel — un canal : la salle partagée d'un jeu.
+/* GRIGAMES — un canal : la salle partagée d'un jeu.
    Chaque page y montre son « état » (de petites données : nom, position, coups joués…), et reçoit celui des autres.
    Les jeux s'en servent par les mêmes appels qu'avant : presence, peers, onPeers, emit, on, join, leave, connected, onConnection.
    Le canal ne parle pas au réseau lui-même : la salle (liaison.js) lui donne un transport qui porte des textes.

@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script src="../commun/canal.js?v=6f3c5292"></script><script src="../commun/passerelle.js?v=27f02162" data-jeu="duel"></script>
-<title>Le Grand Duel</title>
+<script src="../commun/canal.js?v=328cc0b7"></script><script src="../commun/passerelle.js?v=067e1313" data-jeu="duel"></script>
+<title>GRIGAMES</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../commun/polices/polices.css?v=82e78bf6">
 <style>
@@ -35,7 +35,7 @@ input::placeholder{color:#8a6570}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #app{position:relative;overflow:clip;min-height:100%;display:flex;flex-direction:column}
 gd-haut{--claude-color:#fff;--claude-background:transparent;display:flex;align-items:center;gap:8px;padding:8px 14px;position:relative;z-index:6}
-gd-haut b{font:400 17px/1 var(--big);margin-right:auto;white-space:nowrap;text-shadow:0 2px 6px #0008}
+gd-haut b{font:400 17px/1 var(--big);margin-right:auto;white-space:nowrap;text-shadow:0 2px 6px #0008}:is(.p-home,.p-lobby,.p-entre) gd-haut b{font-size:22px}
 gd-haut button{background:#2d0716b8;border-color:#ffffff40;min-width:44px;padding:6px 10px;display:flex;gap:8px;align-items:center;font-size:14px}
 gd-haut button[aria-pressed=false]{opacity:.65}gd-haut #full[aria-pressed=false]{opacity:1}
 /* bandeau des scores */
@@ -72,7 +72,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:
 .cap h2{font-size:clamp(20px,3vw,30px)}.cap p,.hint{color:var(--soft)}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .foot{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.logo{font:400 clamp(24px,3.4vw,34px)/.95 var(--big);color:#fff;text-shadow:0 4px 0 #0006}.logo strong{display:block;font-weight:400;font-size:2.3em;color:var(--gold);letter-spacing:.01em}
+.logo{font:400 clamp(36px,5.9vw,76px)/1 var(--big);color:#fff;text-shadow:0 .06em 0 #0006}.logo strong,#marque strong{font-weight:400;color:var(--gold)}#marque{text-shadow:none;filter:drop-shadow(0 2px 3px #0009)}
 label b,legend,h3{font:700 16px/1.3 Rubik,sans-serif}
 /* la loge : pseudo, perso, accessoires, tenue et danse */
 .ps{display:grid;gap:4px}.vest{display:grid;gap:9px;--rh:clamp(50px,7.6vh,62px)}
@@ -354,7 +354,7 @@ main{padding-left:8px;padding-right:8px;padding-bottom:10px}#panel{border-radius
 .map{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.map button{min-height:62px}
 .rules{grid-template-columns:minmax(0,1fr)}.rules li{grid-template-columns:34px minmax(0,1fr);align-items:center;padding:8px 12px}
 .two{gap:8px}.card{padding:9px 11px}.letter{width:60px;height:66px;font-size:34px}
-gd-haut{padding:6px 8px;gap:5px}gd-haut .t{display:none}gd-haut #full{display:none}gd-haut b{font-size:14px}.bar{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 52px}
+gd-haut{padding:6px 8px;gap:5px}gd-haut .t{display:none}gd-haut #full{display:none}gd-haut b{font-size:14px;width:min-content;white-space:normal}:is(.p-home,.p-lobby,.p-entre) gd-haut b{font-size:min(21px,5.3vw)}.bar{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 52px}
 .p-home .logo{display:none}.ps b{display:none}.vest{--rh:58px;gap:8px}.tabs{gap:4px}.tabs button{font-size:10.5px;letter-spacing:-.2px;border-width:1.5px}.tabs svg.i{width:21px;height:21px}.garde.g0{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:60px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:3px 14px}.garde{gap:5px}
 .p-home main .foot .hint{font-size:13.5px}.portes{gap:5px}.portes button{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:3px;padding:7px 1px 6px;align-content:center}.portes b,.portes.al b{font-size:11px;line-height:1.1}.portes:not(.al):not(.mini){grid-template-columns:repeat(3,minmax(0,1fr))}.portes:not(.al):not(.mini) button{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:6px;padding:5px 6px 5px 8px;min-height:46px}.portes:not(.al):not(.mini) b{font-size:11.5px;overflow-wrap:normal}.portes:not(.al):not(.mini) svg.i{width:21px;height:21px}#reculer{flex:none;padding-inline:14px}.portes.al:not(.mini){grid-template-columns:repeat(3,minmax(0,1fr))}.portes.al:not(.mini) button{padding:7px 1px 6px;min-height:50px}.portes svg.i{width:23px;height:23px}.wh{right:-3px;top:-12px}.wh img,.wh .no-pic{width:25px;height:25px}.portes:not(.al):not(.mini) .wh img,.portes:not(.al):not(.mini) .wh .no-pic{width:22px;height:22px}
 html:not(.devant) .p-lobby #panel{padding:16px 10px 10px;gap:9px}.barre{gap:9px}.barre .foot{gap:8px}.barre .foot .row{flex:1 1 100%;gap:8px}.barre .foot .row button{flex:1;font-size:14.5px;padding:6px 8px}.barre .foot .row #suivre{flex:1 1 100%;font-size:16px}.keys{font-size:13px}.ti svg.i{width:32px;height:32px}.porte{gap:10px}.qui li{padding:6px 8px;gap:8px}.qui img,.qui .no-pic{width:38px;height:38px}.porte .cap{flex-wrap:nowrap}.porte .cap>div{flex:1 1 0;min-width:0}
@@ -370,7 +370,7 @@ html:not(.devant) .p-lobby #panel{padding:16px 10px 10px;gap:9px}.barre{gap:9px}
 <body class="p-home">
 <canvas id="cam" aria-hidden="true"></canvas><div id="shade"></div><div id="tags" aria-hidden="true" hidden></div><canvas id="gen" aria-hidden="true" hidden></canvas><div id="ad" hidden></div><div id="cred" aria-hidden="true" hidden></div>
 <div id="app">
-<gd-haut><b>Le Grand Duel</b>
+<gd-haut><b id="marque">GRI<strong>GAMES</strong></b>
 <button id="emo" data-a="emo" aria-expanded="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg><span class="t">Réagir</span></button>
 <button id="help" data-a="help" aria-label="Règles du jeu"><svg class="i" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.1"/></svg><span class="t">Règles</span></button>
 <button id="vox" data-a="vox" aria-pressed="false" aria-label="Voix du présentateur"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="t">Voix</span></button>
@@ -380,7 +380,7 @@ html:not(.devant) .p-lobby #panel{padding:16px 10px 10px;gap:9px}.barre{gap:9px}
 </gd-haut>
 <div id="em" hidden></div><div id="sp" hidden></div>
 <div id="hud" hidden></div>
-<main><aside id="lad" aria-label="Échelle des gains" hidden></aside><div id="panel"><div class="logo">Le Grand <strong>Duel</strong></div><p class="hint">On allume les projecteurs…</p></div></main>
+<main><aside id="lad" aria-label="Échelle des gains" hidden></aside><div id="panel"><div class="logo">GRI<strong>GAMES</strong></div><p class="hint">On allume les projecteurs…</p></div></main>
 </div>
 <div id="lower" hidden><b></b><span></span></div>
 <div id="wipe" aria-hidden="true"><i style="background:#ffc21a"></i><i style="background:#ff6b52"></i><i style="background:#e2303f"></i><i style="background:#ff6b52"></i><i style="background:#19c5bb"></i></div>
@@ -389,7 +389,7 @@ html:not(.devant) .p-lobby #panel{padding:16px 10px 10px;gap:9px}.barre{gap:9px}
 <button id="refs" data-a="full" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Revenir en plein écran</button>
 <div id="toast" role="status" hidden></div>
 <script src="../commun/three-128.min.js?v=7a7802bf"></script>
-<script src="data.js?v=68b2a677"></script><script src="data2.js?v=4e1b101b"></script><script src="mise.js?v=293c401a"></script><script src="mise2.js?v=e78fc9f9"></script><script src="mise3.js?v=d37f0039"></script><script src="mise4.js?v=f76b0c29"></script><script src="sommet.js?v=3ff7c2aa"></script><script src="sound.js?v=b4016c88"></script><script src="persos.js?v=56d3b65b"></script><script src="grands.js?v=36a43d6a"></script><script src="coulisses.js?v=8f99baff"></script>
-<script src="set.js?v=be24d5f3"></script><script src="clips.js?v=c732530f"></script><script src="game.js?v=9f0a0d0a"></script>
+<script src="data.js?v=68b2a677"></script><script src="data2.js?v=4e1b101b"></script><script src="mise.js?v=293c401a"></script><script src="mise2.js?v=e78fc9f9"></script><script src="mise3.js?v=d37f0039"></script><script src="mise4.js?v=f76b0c29"></script><script src="sommet.js?v=3ff7c2aa"></script><script src="sound.js?v=b4016c88"></script><script src="persos.js?v=56d3b65b"></script><script src="grands.js?v=865604ea"></script><script src="coulisses.js?v=8f99baff"></script>
+<script src="set.js?v=be24d5f3"></script><script src="clips.js?v=c732530f"></script><script src="game.js?v=7ed0a53d"></script>
 </body>
 </html>

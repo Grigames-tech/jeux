@@ -1,4 +1,4 @@
-GRIGAMES (« Le Grand Duel » à l'écran) — ce qui sert à le fabriquer
+GRIGAMES — ce qui sert à le fabriquer
 
 JOUER
   https://grigames-tech.github.io/jeux/            la loge, le couloir, et un jeu derrière chaque porte
@@ -13,7 +13,7 @@ OÙ TROUVER QUOI
     canal.js            le salon : qui est là, ce que chacun annonce, les messages
     passerelle.js       donne à chaque jeu le salon, le pseudo et l'invitation (data-jeu="…" = son dossier)
     polices/, vignettes/, three-*.min.js, LICENCES.txt
-  duel/               la loge, le couloir et les cinq jeux télé (La Grande Soirée, La Carte, La Mise, Le Bac barré, Le Sommet)
+  duel/               la loge, le couloir et Le Grand Duel, l'émission des cinq jeux télé (La Grande Soirée, La Carte, La Mise, Le Bac barré, Le Sommet)
     grands.js           la décoration des portes des grands jeux
     data*.js, mise*.js, sommet.js    les questions
     musique/            les musiques du Sommet
@@ -49,6 +49,7 @@ ESSAYER  (il faut Node et Playwright ; dans sources/tests/)
   telephone, tailles, poignee      mise en page, et là où la petite porte ne gêne aucun bouton
   magnat-seul                      Magnat par son ancienne adresse, sans la salle
   invitation, aide                 le billet d'invitation, les règles, les réglages
+  nom                              le nom affiché partout : GRIGAMES, et Le Grand Duel sur le plateau télé
   memes                            Cassette-toi : les memes d'un joueur arrivent chez les autres (memes coffre, seul, voisin, part : voir en haut du fichier)
   image, tuiles, image-lien, icone, polices      fabriquent les vignettes, l'image du lien, l'icône et le dossier des polices
   GD_URL=https://grigames-tech.github.io/jeux/ node tous.js      les mêmes essais sur le vrai site

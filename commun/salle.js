@@ -1,4 +1,4 @@
-/* Le Grand Duel — la salle : la page qui reste ouverte pendant qu'on passe d'un jeu à l'autre.
+/* GRIGAMES — la salle : la page qui reste ouverte pendant qu'on passe d'un jeu à l'autre.
    Elle tient le salon (qui est là, et où), affiche un jeu à la fois dans un cadre, et garde sous la main la porte du couloir,
    l'invitation et la liste des jeux. Les jeux lui parlent par window.parent.SALLE (voir passerelle.js).
    Adresse : #CODE le salon, #CODE/jeu le salon et un jeu, #/jeu un jeu sans salon imposé. */
@@ -25,7 +25,7 @@
     else { if (neufs.length) mot(neufs[0], neufs.length > 1 ? `<b>${esc(nomDe(neufs[0]))}</b> et ${neufs.length - 1} autre${S1(neufs.length - 1)} arrivent` : `<b>${esc(nomDe(neufs[0]))}</b> arrive ${neufs[0].lieu === 'couloir' ? 'dans le couloir' : 'dans la loge'}`);
       for (const g of la) { const a = avant.get(g.peer), j = jeuDe(g.lieu); if (a && j && a.lieu !== g.lieu && g.lieu !== jeu) mot(g, `<b>${esc(nomDe(g))}</b> entre dans <b>${esc(j.t)}</b>`, g.lieu); else if (a && !j && jeuDe(jeu) && a.lieu === jeu) mot(g, `<b>${esc(nomDe(g))}</b> repart au couloir`); }
       if (jeuDe(jeu)) for (const a of avant.values()) if (!a.moi && a.lieu === jeu && !la.some(g => g.peer === a.peer)) setTimeout(j => { if (jeu === j && !gens.some(g => g.id === a.id)) mot(a, `<b>${esc(nomDe(a))}</b> a quitté le salon`); }, 5000, jeu); } // une page rechargée revient en deux secondes
-    const n = gens.length; $('combien').hidden = n < 2; $('combien').textContent = n; $('poignee').setAttribute('aria-label', `Ouvrir le menu du Grand Duel${n > 1 ? `, ${n} personnes dans le salon` : ''}`); peindre(); previens('gens');
+    const n = gens.length; $('combien').hidden = n < 2; $('combien').textContent = n; $('poignee').setAttribute('aria-label', `Ouvrir le menu de GRIGAMES${n > 1 ? `, ${n} personnes dans le salon` : ''}`); peindre(); previens('gens');
   }
   const quitteSalon = () => { salon?.leave(); salon = null; gens = []; };
   async function ouvre(code) { // le salon d'un code, ou un salon neuf
@@ -43,16 +43,16 @@
   addEventListener('hashchange', () => { const a = lire(); if (a.code && a.code !== vise) change(a.code); });
 
   /* ---------- le rideau et le jeu affiché ---------- */
-  let geste = 0; const B = D.body.classList;
+  let geste = 0; const B = D.body.classList, MARQUE = 'GRI<strong>GAMES</strong>'; // le nom, en deux couleurs
   async function rideau(baisse, id, mot) {
-    const n = ++geste; if (baisse) { const j = jeuDe(id), e = $('enseigne'); e.classList.toggle('logo', !j); e.classList.remove('long'); e.style.cssText = j ? `--t:${j.c}` : ''; $('e-titre').innerHTML = j ? esc(j.t) : 'Le Grand <strong>Duel</strong>'; $('e-sous').textContent = mot || (j ? j.s : 'Retour au couloir'); if (!B.contains('ferme')) { B.add('ferme'); await pause(640); } setTimeout(() => { if (n === geste) e.classList.add('long'); }, 900); }
+    const n = ++geste; if (baisse) { const j = jeuDe(id), e = $('enseigne'); e.classList.toggle('logo', !j); e.classList.remove('long'); e.style.cssText = j ? `--t:${j.c}` : ''; $('e-titre').innerHTML = j ? esc(j.t) : MARQUE; $('e-sous').textContent = mot || (j ? j.s : 'Retour au couloir'); if (!B.contains('ferme')) { B.add('ferme'); await pause(640); } setTimeout(() => { if (n === geste) e.classList.add('long'); }, 900); }
     else { B.remove('ferme', 'debut'); }
     return n === geste;
   }
   const vide = () => { poses.clear(); if (!cadre) return; try { cadre.contentWindow.GD_quitte?.(); } catch { } cadre.remove(); cadre = null; };
   function poser(id, avant) {
     vide(); poser.clic = false; const j = jeuDe(id), n = ++poser.n; jeu = j ? id : 'duel'; retour = j ? '' : jeuDe(avant) ? avant : ''; lieu = j ? id : retour ? 'couloir' : 'loge'; quoi = ''; dis();
-    D.title = j ? `${j.t} — Le Grand Duel` : 'Le Grand Duel'; ['--yd', '--yc'].forEach((k, i) => D.documentElement.style.setProperty(k, (j?.y?.[i] ?? 42) + '%')); B.toggle('discret', !!j); B.remove('sans');
+    D.title = j ? `${j.t} — GRIGAMES` : 'GRIGAMES'; ['--yd', '--yc'].forEach((k, i) => D.documentElement.style.setProperty(k, (j?.y?.[i] ?? 42) + '%')); B.toggle('discret', !!j); B.remove('sans');
     const f = cadre = D.createElement('iframe'); f.title = j ? j.t : 'La loge et le couloir'; f.allow = 'fullscreen; autoplay; gamepad; accelerometer; gyroscope; magnetometer; microphone; clipboard-write; screen-wake-lock';
     const pret = () => { if (n !== poser.n || pret.f) return; pret.f = true; $('poignee').hidden = false; rideau(false); try { f.focus(); f.contentWindow.focus(); } catch { } if (j && !garde.lis('vu')) setTimeout(() => { if (n === poser.n && !poser.clic) { garde.mets('vu', 1); mot(null, 'La porte du couloir reste ici'); } }, 2600); }; // déjà occupé : ce sera pour la prochaine fois
     poser.pret = pret; f.addEventListener('load', () => setTimeout(pret, j ? 260 : 1500)); setTimeout(pret, 12e3); f.src = jeu + '/' + (GD.V ? '?v=' + GD.V : ''); $('scene').replaceChildren(f);
@@ -85,7 +85,7 @@
   function peindre() {
     const t = $('tiroir'); if (!t.open) return; const e = L.etat, n = gens.length, plein = D.fullscreenElement || D.webkitFullscreenElement, peut = D.documentElement.requestFullscreen || D.documentElement.webkitRequestFullscreen, saisi = $('t-code')?.value || '', foyer = t.contains(D.activeElement) ? D.activeElement.id : '', h = t.scrollTop;
     const moi = gens.find(g => g.moi) || propre({ nom: profil.nom, pic: profil.pic, lieu, quoi }, { peer: 'moi', isMe: true }), autres = gens.filter(g => !g.moi);
-    const html = `<div class="corps"><div class="haut"><p>Le Grand <strong>Duel</strong></p><button class="b rond plat" data-a="ferme" id="t-ferme" aria-label="Fermer le menu">${ic('x')}</button></div>
+    const html = `<div class="corps"><div class="haut"><p>${MARQUE}</p><button class="b rond plat" data-a="ferme" id="t-ferme" aria-label="Fermer le menu">${ic('x')}</button></div>
 ${sortie && garde2() ? `<section class="halte" role="alert"><p>${esc(garde2())}</p><div class="rang"><button class="b" data-a="reste" id="t-reste">Rester</button><button class="b plat" data-a="sors" id="t-sors">Sortir quand même</button></div></section>` : jeu !== 'duel' ? `<button class="b or" data-a="couloir" id="t-couloir">${ic('porte')}Retour au couloir</button>` : ''}
 <section><h2>Dans le salon <small>${e === 'ok' ? n > 1 ? `${n} personnes` : 'personne d’autre pour l’instant' : e === 'ko' ? 'hors ligne' : 'connexion…'}</small></h2>
 <ul class="gens"><li>${tete(moi)}<div><b>${esc(moi.nom || 'Toi')}</b><small>${moi.nom ? 'Toi. ' : ''}${esc(ouEst(moi))}</small></div></li>${autres.map((g, i) => `<li>${tete(g)}<div><b>${esc(nomDe(g))}</b><small>${esc(ouEst(g))}</small></div>${jeuDe(g.lieu) && g.lieu !== jeu ? `<button class="b mini" data-a="jeu" data-v="${esc(g.lieu)}" id="t-r${i}">Rejoindre</button>` : ''}</li>`).join('')}</ul></section>
@@ -100,12 +100,12 @@ ${peut ? `<button class="b plat" data-a="plein" id="t-plein">${ic(plein ? 'petit
   /* ---------- le billet d'invitation ---------- */
   function billet() {
     const b = $('billet'), l = lien(); if (L.etat !== 'ok' && L.etat !== 'coupe') return tiroir();
-    b.innerHTML = `<div class="talon"><div class="txt"><h2>Invite tes potes</h2><p>Envoie-leur ce lien : ils arrivent dans ton salon, et vous vous suivez d’un jeu à l’autre.</p><p class="petit">Code du salon</p><p class="lettre">${L.code}</p></div>${GD.QR.svg(l, 'QR code du lien d’invitation')}<div class="rang"><button class="b or" data-a="copie" id="b-copie">${ic('copie')}Copier le lien</button>${navigator.share && TACT ? `<button class="b" data-a="envoie">${ic('envoie')}Envoyer</button>` : ''}<button class="b plat" data-a="ferme">Fermer</button></div></div>`;
+    b.innerHTML = `<div class="talon"><div class="txt"><p class="marque">${MARQUE}</p><h2>Invite tes potes</h2><p>Envoie-leur ce lien : ils arrivent dans ton salon, et vous vous suivez d’un jeu à l’autre.</p><p class="petit">Code du salon</p><p class="lettre">${L.code}</p></div>${GD.QR.svg(l, 'QR code du lien d’invitation')}<div class="rang"><button class="b or" data-a="copie" id="b-copie">${ic('copie')}Copier le lien</button>${navigator.share && TACT ? `<button class="b" data-a="envoie">${ic('envoie')}Envoyer</button>` : ''}<button class="b plat" data-a="ferme">Fermer</button></div></div>`;
     if ($('tiroir').open) $('tiroir').close(); if (!b.open) b.showModal(); B.add('ouvert'); $('b-copie').focus();
   }
   async function copie() { const l = lien(); let ok = false; try { await navigator.clipboard.writeText(l); ok = true; } catch { const t = D.createElement('textarea'); t.value = l; t.style.cssText = 'position:fixed;opacity:0'; $('billet').append(t); t.select(); try { ok = D.execCommand('copy'); } catch { } t.remove(); } const b = $('b-copie'); if (b) { b.lastChild.textContent = ok ? 'Lien copié' : l; clearTimeout(copie.t); copie.t = setTimeout(() => { if (b.isConnected) b.lastChild.textContent = 'Copier le lien'; }, 2600); } }
 
-  const A = { ferme, couloir: () => sors('duel'), jeu: sors, reste: ferme, sors: () => aller(sortie), inviter: billet, copie, envoie: () => navigator.share({ title: 'Le Grand Duel', text: 'Viens jouer !', url: lien() }).catch(() => { }), reessaie: () => { essais = 0; ouvre(vise); }, neuf: () => change(''), plein: () => SALLE.plein(!(D.fullscreenElement || D.webkitFullscreenElement)).catch(() => { }) };
+  const A = { ferme, couloir: () => sors('duel'), jeu: sors, reste: ferme, sors: () => aller(sortie), inviter: billet, copie, envoie: () => navigator.share({ title: 'GRIGAMES', text: 'Viens jouer sur GRIGAMES !', url: lien() }).catch(() => { }), reessaie: () => { essais = 0; ouvre(vise); }, neuf: () => change(''), plein: () => SALLE.plein(!(D.fullscreenElement || D.webkitFullscreenElement)).catch(() => { }) };
   for (const d of [$('tiroir'), $('billet')]) { d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); return; } const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset.v); }); d.addEventListener('close', rendLaMain); }
   $('poignee').addEventListener('click', tiroir);
 

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script src="../commun/passerelle.js?v=27f02162" data-jeu="loups"></script>
+<script src="../commun/passerelle.js?v=067e1313" data-jeu="loups"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loups de Brumeval</title>
 <meta name="description" content="Jeu de Loups-Garous au coin du feu : joue seul contre des bots ou crée un salon et invite tes amis avec un simple lien. Gratuit, sans inscription, sur téléphone ou ordinateur.">
@@ -5138,7 +5138,7 @@ function mqClose(){
    Sur le site web, un salon accueille jusqu’à 10 humains par le relais ; dans Claude, il passe par la salle partagée (2 humains). */
 const lob=$('#lobby'),LB={scr:'',inv:'',key:'',back:false};
 const WEB=!(window.claude&&window.claude.use);   // hors de Claude : le site web (relais entre joueurs, bots à la place des IA)
-/* Le Grand Duel : le jeu s’ouvre dans la salle commune. Les amis sont ceux du salon, le code de la veillée se déduit du sien, et l’invitation est celle de la salle. */
+/* GRIGAMES : le jeu s’ouvre dans la salle commune. Les amis sont ceux du salon, le code de la veillée se déduit du sien, et l’invitation est celle de la salle. */
 const GDS=window.SALLE||null,gdCode=()=>GDS&&GDS.code?'gd'+GDS.code.toLowerCase():'',gdNom=g=>cleanName(g.nom)||'un ami';
 const gdHote=()=>GDS&&GDS.gens().find(g=>!g.moi&&g.lieu==='loups'&&g.quoi==='hote')||null,gdDit=q=>{if(GDS)GDS.lieu('loups',q)};
 let GDH=null,gdT=0;                              // la personne du salon qui tient notre veillée

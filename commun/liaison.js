@@ -1,4 +1,4 @@
-/* Le Grand Duel — la liaison entre les joueurs : une seule connexion pour toute la salle de jeux.
+/* GRIGAMES — la liaison entre les joueurs : une seule connexion pour toute la salle de jeux.
    Les pages se parlent par un relais public gratuit (MQTT sur WebSocket), sans compte ni serveur à soi. Tout est chiffré avec
    une clé tirée du code du salon : sans le code, on ne peut ni lire ni écrire. Chaque jeu y ouvre son canal (canal.js). */
 (function () {

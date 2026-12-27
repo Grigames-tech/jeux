@@ -1,4 +1,4 @@
-/* Le Grand Duel — les jeux de la salle. Un jeu = un dossier à côté de index.html, une ligne ici : sa porte arrive toute seule dans le couloir (pour la décorer : duel/grands.js).
+/* GRIGAMES — les jeux de la salle. Un jeu = un dossier à côté de index.html, une ligne ici : sa porte arrive toute seule dans le couloir (pour la décorer : duel/grands.js).
    t : son titre (court : pour les boutons), de : « l'équipe de… », s : sa phrase, n : combien on peut être.
    c : sa couleur, e : celle du texte posé dessus, d : le fond de son enseigne, p : l'enseigne sur deux lignes, coupée à la barre,
    i : son petit dessin au trait (24 × 24), pour les boutons.

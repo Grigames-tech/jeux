@@ -1,12 +1,12 @@
 # GRIGAMES
 
-Tous les jeux réunis en un seul : **Le Grand Duel**. Une loge pour te préparer, un couloir, et un jeu derrière chaque porte. Tu envoies un seul lien à tes potes, et vous passez d'un jeu à l'autre ensemble. Sur PC ou sur téléphone, rien à installer.
+Tous les jeux réunis en un seul. Une loge pour te préparer, un couloir, et un jeu derrière chaque porte. Tu envoies un seul lien à tes potes, et vous passez d'un jeu à l'autre ensemble. Sur PC ou sur téléphone, rien à installer.
 
 **Jouer → https://grigames-tech.github.io/jeux/**
 
 | Derrière la porte | Joueurs | Y aller tout droit |
 | --- | --- | --- |
-| **Les jeux télé** La Grande Soirée, La Carte, La Mise, Le Bac barré, Le Sommet | 1 à 2 | https://grigames-tech.github.io/jeux/ |
+| **Le Grand Duel**, les jeux télé : La Grande Soirée, La Carte, La Mise, Le Bac barré, Le Sommet | 1 à 2 | https://grigames-tech.github.io/jeux/ |
 | **Magnat** Le jeu de plateau où l’on achète tout | 1 à 6 | https://grigames-tech.github.io/jeux/#/magnat |
 | **Sortilège** Des cartes, des sorts et des coups bas | 1 à 6 | https://grigames-tech.github.io/jeux/#/sortilege |
 | **Les Loups de Brumeval** Un village, la nuit, et des menteurs | 1 à 10 | https://grigames-tech.github.io/jeux/#/loups |

@@ -1,4 +1,4 @@
-/* Le Grand Duel — QR code du lien d'invitation : octets, correction M, versions 1 à 10 (213 caractères au plus). Aucun service extérieur, le lien ne sort pas de l'appareil. */
+/* GRIGAMES — QR code du lien d'invitation : octets, correction M, versions 1 à 10 (213 caractères au plus). Aucun service extérieur, le lien ne sort pas de l'appareil. */
 (function (GD) {
   'use strict';
   // Par version : octets de correction par bloc, puis [nombre de blocs, octets utiles] par groupe.

@@ -1,4 +1,4 @@
-/* Le Grand Duel — la passerelle entre un jeu et la salle.
+/* GRIGAMES — la passerelle entre un jeu et la salle.
    Se charge en premier dans chaque jeu, juste après canal.js :  <script src="../commun/passerelle.js" data-jeu="sortilege"></script>
    Elle donne au jeu le salon en ligne (window.claude.use('room')), lui passe le pseudo choisi dans la loge, range ses sauvegardes
    à part de celles des autres jeux, et fait passer le plein écran par la salle pour qu'il tienne d'un jeu à l'autre. */
